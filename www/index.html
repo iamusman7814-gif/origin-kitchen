@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#231F20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ORIGIN KITCHEN — USMAN STUDIOS</title>
+<style>
+:root{
+  --cream:#FFF9F0;
+  --oak:#F1E3CE;
+  --oak-deep:#E2CCA8;
+  --iron:#231F20;
+  --slate:#362F2D;
+  --copper:#D96B27;
+  --copper-dark:#A84D14;
+  --gold:#F2B705;
+  --tomato:#C83E2B;
+  --basil:#2D6A4F;
+  --basil-light:#40916C;
+  --ink:#231F20;
+  --muted:#6B5E57;
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{
+  width:100%;height:100%;height:100dvh;overflow:hidden;
+  background:var(--iron);color:var(--ink);
+  font-family:var(--font-display);
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font-family:inherit;outline:none;}
+button{cursor:pointer;border:none;background:none;}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+
+/* App Shell */
+#app{
+  position:relative;width:100%;height:100%;max-width:540px;margin:0 auto;
+  background:var(--cream);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 0 40px rgba(0,0,0,0.45);
+}
+
+/* FX Canvas Overlay */
+#fxCanvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:80;
+}
+
+/* Screens */
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  overflow:hidden;background:var(--cream);
+}
+.screen.active{display:flex;}
+
+/* ============ SPLASH SCREEN ============ */
+#splashScreen{
+  background:radial-gradient(circle at 50% 38%, #3B302C 0%, #231F20 72%, #151212 100%);
+  color:var(--cream);align-items:center;justify-content:center;
+  padding:24px;text-align:center;z-index:100;
+}
+.splash-emblem-wrap{
+  perspective:900px;margin-bottom:22px;
+}
+.splash-emblem{
+  width:118px;height:118px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, #F4A261, var(--copper) 55%, #7F350C 100%);
+  box-shadow:0 18px 38px rgba(0,0,0,0.55), inset 0 3px 6px rgba(255,244,225,0.45), inset 0 -5px 12px rgba(45,18,5,0.6);
+  display:flex;align-items:center;justify-content:center;
+  border:3px solid var(--gold);
+  animation:emblemFloat 3.4s ease-in-out infinite;
+  transform-style:preserve-3d;
+}
+@keyframes emblemFloat{
+  0%,100%{transform:rotateY(-12deg) rotateX(6deg) translateY(0);}
+  50%{transform:rotateY(12deg) rotateX(-4deg) translateY(-8px);}
+}
+.splash-studio{
+  font-size:12px;font-weight:800;letter-spacing:0.32em;color:var(--gold);
+  text-transform:uppercase;margin-bottom:10px;
+}
+.splash-title{
+  font-size:38px;font-weight:900;letter-spacing:0.06em;line-height:1.05;
+  color:var(--cream);text-shadow:0 4px 14px rgba(0,0,0,0.45);
+  margin-bottom:8px;
+}
+.splash-sub{
+  font-size:13px;letter-spacing:0.14em;text-transform:uppercase;
+  color:#D7C7B8;margin-bottom:32px;font-weight:600;
+}
+.btn-copper{
+  background:linear-gradient(180deg, #E87C38 0%, var(--copper) 60%, var(--copper-dark) 100%);
+  color:#FFF9F0;font-weight:800;font-size:15px;letter-spacing:0.08em;
+  text-transform:uppercase;padding:15px 32px;border-radius:14px;
+  box-shadow:0 6px 0 #7C3409, 0 12px 24px rgba(0,0,0,0.35);
+  transition:transform 0.1s, box-shadow 0.1s;
+}
+.btn-copper:active{transform:translateY(4px);box-shadow:0 2px 0 #7C3409, 0 4px 10px rgba(0,0,0,0.3);}
+.splash-copy{
+  position:absolute;bottom:calc(18px + var(--safe-b));
+  font-size:11px;letter-spacing:0.1em;color:#9A8B82;font-weight:600;
+}
+
+/* ============ MAIN MENU ============ */
+#menuScreen{
+  background:linear-gradient(180deg, var(--cream) 0%, var(--oak) 100%);
+  padding:calc(16px + var(--safe-t)) 16px calc(14px + var(--safe-b));
+  overflow-y:auto;
+}
+.menu-header{
+  background:var(--iron);color:var(--cream);border-radius:18px;
+  padding:16px 18px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 10px 22px rgba(35,31,32,0.22);margin-bottom:14px;
+  border-bottom:3px solid var(--copper);
+}
+.menu-brand-small{
+  font-size:10px;letter-spacing:0.24em;color:var(--gold);font-weight:800;text-transform:uppercase;
+}
+.menu-brand-title{
+  font-size:24px;font-weight:900;letter-spacing:0.04em;line-height:1.1;margin-top:2px;
+}
+.menu-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;
+}
+.stat-card{
+  background:var(--cream);border:1.5px solid var(--oak-deep);border-radius:14px;
+  padding:10px 8px;text-align:center;box-shadow:0 3px 0 var(--oak-deep);
+}
+.stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;}
+.stat-val{font-size:18px;font-weight:900;color:var(--iron);margin-top:2px;}
+.stat-val.gold{color:#B88200;}
+.stat-val.green{color:var(--basil);}
+
+.mode-btn{
+  width:100%;text-align:left;border-radius:16px;padding:16px;margin-bottom:10px;
+  display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;
+  transition:transform 0.12s;
+}
+.mode-btn:active{transform:scale(0.985);}
+.mode-career{
+  background:linear-gradient(135deg, var(--iron) 0%, var(--slate) 100%);
+  color:var(--cream);box-shadow:0 6px 0 #121010, 0 10px 20px rgba(35,31,32,0.2);
+  border:2px solid var(--copper);
+}
+.mode-rush{
+  background:linear-gradient(135deg, #B53322 0%, var(--tomato) 100%);
+  color:var(--cream);box-shadow:0 6px 0 #7E2015, 0 10px 20px rgba(200,62,43,0.22);
+}
+.mode-icon{
+  width:48px;height:48px;border-radius:12px;background:rgba(255,249,240,0.14);
+  display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;
+}
+.mode-title{font-size:17px;font-weight:900;letter-spacing:0.03em;text-transform:uppercase;}
+.mode-desc{font-size:12px;opacity:0.86;margin-top:3px;line-height:1.3;}
+.mode-badge{
+  margin-left:auto;background:var(--gold);color:var(--iron);font-size:11px;font-weight:900;
+  padding:4px 8px;border-radius:8px;white-space:nowrap;
+}
+
+.menu-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;
+}
+.nav-tile{
+  background:var(--cream);border:1.5px solid var(--oak-deep);border-radius:14px;
+  padding:13px 12px;text-align:left;box-shadow:0 4px 0 var(--oak-deep);
+  display:flex;flex-direction:column;gap:4px;transition:transform 0.1s;
+}
+.nav-tile:active{transform:translateY(2px);box-shadow:0 2px 0 var(--oak-deep);}
+.nav-tile-top{display:flex;align-items:center;justify-content:space-between;font-size:22px;}
+.nav-tile-tag{
+  font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:var(--oak);color:var(--slate);
+}
+.nav-tile-title{font-size:14px;font-weight:800;color:var(--iron);}
+.nav-tile-sub{font-size:11px;color:var(--muted);}
+
+.menu-footer{
+  margin-top:auto;text-align:center;padding-top:8px;
+  font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.06em;
+}
+
+/* ============ GAMEPLAY SCREEN ============ */
+#gameScreen{background:var(--oak);}
+
+/* Top HUD */
+.hud-bar{
+  background:var(--iron);color:var(--cream);
+  padding:calc(8px + var(--safe-t)) 10px 8px;
+  display:flex;align-items:center;gap:6px;z-index:20;
+  border-bottom:2px solid var(--copper);
+}
+.hud-btn{
+  width:34px;height:34px;border-radius:10px;background:var(--slate);color:var(--cream);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.hud-btn:active{background:var(--copper);}
+.hud-pill{
+  background:var(--slate);border-radius:10px;padding:4px 9px;
+  display:flex;flex-direction:column;line-height:1.15;
+}
+.hud-pill-lbl{font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:#CBBFB5;font-weight:700;}
+.hud-pill-val{font-size:13px;font-weight:900;color:var(--cream);}
+.hud-pill-val.money{color:var(--gold);}
+.hud-pill-val.danger{color:#FF6B5A;}
+.hud-spacer{flex:1;}
+
+/* Brushed Steel Ticket Rail */
+.ticket-rail-wrap{
+  background:linear-gradient(180deg, #524B48 0%, #362F2D 45%, #231F20 100%);
+  padding:6px 8px 10px;position:relative;z-index:15;
+  box-shadow:0 6px 14px rgba(0,0,0,0.28);
+  perspective:900px;
+}
+.steel-bar{
+  height:7px;border-radius:4px;margin-bottom:6px;
+  background:linear-gradient(90deg,#8C8784,#DCD8D5,#9A9491,#E6E3E0,#7A7572);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.4);
+}
+.tickets-row{
+  display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;
+  scrollbar-width:none;min-height:132px;align-items:flex-start;
+}
+.tickets-row::-webkit-scrollbar{display:none;}
+.ticket-empty{
+  width:100%;text-align:center;color:#CBBFB5;font-size:12px;font-weight:700;
+  padding:42px 0;letter-spacing:0.06em;
+}
+.ticket{
+  flex:0 0 154px;background:var(--cream);border-radius:6px 6px 10px 10px;
+  padding:7px 8px 8px;position:relative;color:var(--iron);
+  box-shadow:0 8px 16px rgba(0,0,0,0.32);
+  transform-origin:top center;
+  border:2px solid transparent;
+  transition:border-color 0.15s, transform 0.15s;
+}
+.ticket.swing-in{animation:ticketSwing 0.65s cubic-bezier(0.22,1,0.36,1);}
+@keyframes ticketSwing{
+  0%{transform:rotateX(-65deg) rotateZ(-6deg);opacity:0;}
+  45%{transform:rotateX(16deg) rotateZ(3deg);opacity:1;}
+  72%{transform:rotateX(-8deg) rotateZ(-1.5deg);}
+  100%{transform:rotateX(0deg) rotateZ(0deg);}
+}
+.ticket.urgent{
+  border-color:var(--tomato);
+  animation:ticketJitter 0.42s ease-in-out infinite;
+}
+@keyframes ticketJitter{
+  0%,100%{transform:rotateZ(0deg);}
+  25%{transform:rotateZ(-1.6deg);}
+  75%{transform:rotateZ(1.6deg);}
+}
+.ticket.selected{
+  border-color:var(--copper);
+  box-shadow:0 0 0 2px rgba(217,107,39,0.35), 0 10px 18px rgba(0,0,0,0.35);
+}
+.ticket-clip{
+  position:absolute;top:-7px;left:50%;transform:translateX(-50%);
+  width:24px;height:10px;border-radius:3px;
+  background:linear-gradient(180deg,#EAE7E4,#9C9693);
+  border:1px solid #4A4441;
+}
+.ticket-top{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px;
+}
+.ticket-pay{color:var(--basil);font-weight:900;font-size:11px;}
+.ticket-dish{
+  display:flex;align-items:center;gap:5px;font-size:12px;font-weight:900;
+  line-height:1.15;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ticket-ings{
+  display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;
+}
+.ing-chip{
+  font-size:11px;font-weight:800;padding:3px 6px;border-radius:7px;
+  display:inline-flex;align-items:center;gap:3px;
+  border:1.5px dashed var(--copper);background:#FFF3E2;color:var(--iron);
+  transition:transform 0.1s;
+}
+.ing-chip:active{transform:scale(0.92);}
+.ing-chip.have{
+  border:1.5px solid var(--basil);background:#E3F5EB;color:var(--basil);
+}
+.ing-chip.gourmet{
+  border-color:var(--gold);background:#FFF8D6;color:#7A5600;
+}
+.ticket-timer-bar{
+  height:5px;background:#E5D9C8;border-radius:99px;overflow:hidden;
+}
+.ticket-timer-fill{
+  height:100%;background:var(--basil);transition:width 0.25s linear, background-color 0.25s;
+}
+.ticket-cook-btn{
+  margin-top:5px;width:100%;padding:5px;border-radius:7px;
+  background:var(--basil);color:#FFF9F0;font-size:11px;font-weight:900;
+  letter-spacing:0.05em;text-transform:uppercase;
+}
+
+/* 3D Tilted Isometric Kitchen Counter */
+.kitchen-stage{
+  flex:1;position:relative;display:flex;flex-direction:column;
+  justify-content:space-between;padding:8px 10px 6px;
+  background:radial-gradient(circle at 50% 25%, #FAF0E1 0%, var(--oak) 70%, #DEC7A5 100%);
+  overflow:hidden;
+}
+.counter-3d-wrap{
+  perspective:1000px;flex:1;display:flex;align-items:center;justify-content:center;
+  min-height:0;
+}
+.stove-3d{
+  width:100%;max-width:460px;
+  background:linear-gradient(180deg, #3A3331 0%, #231F20 78%, #161314 100%);
+  border-radius:18px;padding:12px 12px 14px;
+  transform:rotateX(13deg);transform-style:preserve-3d;
+  box-shadow:0 16px 0 #1A1617, 0 24px 32px rgba(35,31,32,0.38), inset 0 2px 3px rgba(255,255,255,0.14);
+  border:2px solid #4A413E;
+  position:relative;
+}
+.burners-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.burner{
+  position:relative;height:86px;border-radius:14px;
+  background:radial-gradient(circle at 50% 50%, #1C1819 0%, #2C2625 65%, #1A1617 100%);
+  border:2px solid #453D3B;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 6px 12px rgba(0,0,0,0.65);
+  transition:transform 0.1s;
+}
+.burner.locked{opacity:0.45;border-style:dashed;}
+.burner.cooking{
+  border-color:var(--copper);
+  box-shadow:inset 0 0 20px rgba(217,107,39,0.55), 0 0 16px rgba(217,107,39,0.35);
+}
+.burner.cooking:active{transform:scale(0.95);}
+.burner-ring{
+  position:absolute;width:62px;height:62px;border-radius:50%;
+  border:3px dashed rgba(255,255,255,0.12);
+}
+.burner.cooking .burner-ring{
+  border-color:rgba(242,183,5,0.75);
+  box-shadow:0 0 14px rgba(217,107,39,0.8);
+  animation:heatPulse 1.1s ease-in-out infinite;
+}
+@keyframes heatPulse{
+  0%,100%{transform:scale(0.96);opacity:0.75;}
+  50%{transform:scale(1.04);opacity:1;}
+}
+.pan-3d{
+  position:relative;z-index:2;width:58px;height:58px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #4E4745 0%, #242020 70%, #121010 100%);
+  border:3px solid #6E635E;
+  box-shadow:0 8px 14px rgba(0,0,0,0.65), inset 0 2px 5px rgba(255,255,255,0.18);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+}
+.pan-icon{font-size:24px;line-height:1;}
+.pan-pct{font-size:10px;font-weight:900;color:var(--gold);margin-top:1px;}
+.pan-stir-hint{
+  position:absolute;bottom:3px;font-size:9px;font-weight:900;letter-spacing:0.06em;
+  color:#FFD6A5;text-transform:uppercase;background:rgba(35,31,32,0.8);
+  padding:1px 6px;border-radius:99px;z-index:3;
+}
+.burner-idle-lbl{font-size:10px;color:#8E827B;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;z-index:2;}
+
+/* Embossed Studio Counter Plaque */
+.studio-plaque{
+  margin:9px auto 0;width:fit-content;padding:3px 12px;border-radius:6px;
+  background:linear-gradient(180deg, #E8B954 0%, #B88322 100%);
+  color:#231F20;font-size:9px;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.45);
+}
+
+/* Service Pass & 3D Brass Bell */
+.service-pass{
+  background:linear-gradient(180deg, #FFFDF9 0%, #EFE2CD 100%);
+  border:2px solid var(--oak-deep);border-radius:14px;
+  padding:7px 10px;display:flex;align-items:center;gap:8px;
+  box-shadow:0 4px 10px rgba(35,31,32,0.14);margin-top:6px;
+  min-height:64px;
+}
+.pass-plates{
+  flex:1;display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;
+}
+.pass-plates::-webkit-scrollbar{display:none;}
+.pass-empty{font-size:11px;color:var(--muted);font-weight:700;}
+.plate-3d{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  background:radial-gradient(circle at 30% 30%, #FFFFFF 0%, #F4ECE0 100%);
+  border:2px solid #D9C9B2;border-radius:999px;padding:5px 10px;
+  box-shadow:0 5px 0 #CBB89D, 0 8px 12px rgba(35,31,32,0.18);
+  animation:plateSlide 0.35s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes plateSlide{
+  from{transform:translateX(-28px) scale(0.85);opacity:0;}
+  to{transform:translateX(0) scale(1);opacity:1;}
+}
+.plate-3d-name{font-size:11px;font-weight:900;color:var(--iron);line-height:1.1;}
+.plate-3d-pay{font-size:10px;font-weight:800;color:var(--basil);}
+
+/* 3D Brass Bell */
+.brass-bell-btn{
+  position:relative;width:62px;height:52px;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  transition:transform 0.08s;
+}
+.brass-bell-btn.ringing{animation:bellSquash 0.34s ease;}
+@keyframes bellSquash{
+  0%{transform:scale(1,1);}
+  30%{transform:scale(1.14,0.82);}
+  65%{transform:scale(0.94,1.08);}
+  100%{transform:scale(1,1);}
+}
+.bell-knob{
+  width:12px;height:6px;border-radius:4px 4px 1px 1px;
+  background:linear-gradient(90deg,#B07D18,#FFE07D,#9C6C10);
+}
+.bell-dome{
+  width:48px;height:24px;border-radius:24px 24px 4px 4px;
+  background:radial-gradient(circle at 32% 28%, #FFF2A6 0%, var(--gold) 45%, #B57F0A 100%);
+  border:1.5px solid #8A5E04;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,0.65), 0 3px 6px rgba(0,0,0,0.3);
+}
+.bell-base{
+  width:56px;height:8px;border-radius:4px;
+  background:linear-gradient(180deg,#3A3331,#1B1818);
+}
+.bell-badge{
+  position:absolute;top:-2px;right:2px;min-width:20px;height:20px;border-radius:99px;
+  background:var(--tomato);color:#FFF9F0;font-size:11px;font-weight:900;
+  display:none;align-items:center;justify-content:center;padding:0 5px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.3);
+}
+.bell-badge.show{display:flex;animation:popIn 0.25s ease;}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+
+/* Bottom Pantry & Market Dock */
+.bottom-dock{
+  background:var(--iron);padding:8px 10px calc(8px + var(--safe-b));
+  display:flex;align-items:center;gap:8px;z-index:20;
+  border-top:2px solid #453D3B;
+}
+.pantry-strip{
+  flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;align-items:center;
+}
+.pantry-strip::-webkit-scrollbar{display:none;}
+.pantry-empty{font-size:11px;color:#A89A90;font-weight:700;white-space:nowrap;}
+.pantry-chip{
+  flex:0 0 auto;background:var(--slate);color:var(--cream);
+  border:1px solid #594E4A;border-radius:9px;padding:5px 8px;
+  font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;
+}
+.pantry-cnt{color:var(--gold);font-weight:900;}
+.market-open-btn{
+  background:linear-gradient(180deg, #E87C38 0%, var(--copper) 100%);
+  color:#FFF9F0;font-weight:900;font-size:12px;letter-spacing:0.05em;
+  text-transform:uppercase;padding:10px 13px;border-radius:11px;white-space:nowrap;
+  box-shadow:0 3px 0 #7C3409;flex-shrink:0;
+}
+.market-open-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7C3409;}
+.loan-btn{
+  background:var(--gold);color:var(--iron);font-weight:900;font-size:11px;
+  padding:8px 10px;border-radius:10px;white-space:nowrap;display:none;flex-shrink:0;
+}
+.loan-btn.show{display:inline-flex;}
+
+/* ============ SOURCING MARKET DRAWER ============ */
+.drawer-backdrop{
+  position:absolute;inset:0;background:rgba(20,16,15,0.58);
+  z-index:45;display:none;align-items:flex-end;justify-content:center;
+}
+.drawer-backdrop.open{display:flex;}
+.drawer{
+  width:100%;max-height:82%;background:var(--cream);
+  border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+  box-shadow:0 -12px 32px rgba(0,0,0,0.4);overflow:hidden;
+  border-top:3px solid var(--copper);
+  animation:slideUp 0.22s ease-out;
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0.4;}to{transform:translateY(0);opacity:1;}}
+.drawer.shake{animation:customsShake 0.4s ease;}
+@keyframes customsShake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-10px);}
+  40%{transform:translateX(10px);}
+  60%{transform:translateX(-7px);}
+  80%{transform:translateX(7px);}
+}
+.drawer-head{
+  background:var(--iron);color:var(--cream);padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.drawer-title{font-size:15px;font-weight:900;letter-spacing:0.03em;}
+.drawer-sub{font-size:11px;color:#D4C5B9;margin-top:1px;}
+.close-x{
+  width:32px;height:32px;border-radius:10px;background:var(--slate);color:var(--cream);
+  font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;
+}
+
+.ing-picker-bar{
+  display:flex;gap:5px;overflow-x:auto;padding:8px 10px;background:var(--oak);
+  border-bottom:1px solid var(--oak-deep);scrollbar-width:none;
+}
+.ing-picker-bar::-webkit-scrollbar{display:none;}
+.ing-tab{
+  flex:0 0 auto;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;
+  background:var(--cream);color:var(--iron);border:1.5px solid var(--oak-deep);
+  display:flex;align-items:center;gap:4px;
+}
+.ing-tab.active{background:var(--copper);color:#FFF9F0;border-color:var(--copper-dark);}
+
+.market-controls{
+  padding:8px 10px;background:#FBF4E9;display:flex;flex-direction:column;gap:7px;
+  border-bottom:1px solid var(--oak-deep);
+}
+.market-row{display:flex;gap:6px;align-items:center;}
+.search-input{
+  flex:1;background:#FFFFFF;border:1.5px solid var(--oak-deep);border-radius:10px;
+  padding:8px 11px;font-size:13px;font-weight:600;color:var(--iron);
+}
+.search-input:focus{border-color:var(--copper);}
+.qty-toggle{
+  display:flex;background:var(--oak);border-radius:10px;padding:3px;border:1px solid var(--oak-deep);
+}
+.qty-btn{
+  padding:6px 9px;border-radius:8px;font-size:11px;font-weight:900;color:var(--muted);
+}
+.qty-btn.active{background:var(--iron);color:var(--gold);}
+.region-pills{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;}
+.region-pills::-webkit-scrollbar{display:none;}
+.reg-pill{
+  flex:0 0 auto;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;
+  background:var(--oak);color:var(--slate);
+}
+.reg-pill.active{background:var(--basil);color:#FFF9F0;}
+
+.country-grid{
+  flex:1;overflow-y:auto;padding:10px;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;
+}
+.country-card{
+  background:#FFFFFF;border:1.5px solid var(--oak-deep);border-radius:12px;
+  padding:9px 10px;text-align:left;display:flex;align-items:center;gap:8px;
+  box-shadow:0 2px 0 var(--oak-deep);transition:transform 0.08s;
+}
+.country-card:active{transform:scale(0.96);}
+.c-flag{font-size:24px;line-height:1;flex-shrink:0;}
+.c-info{min-width:0;flex:1;}
+.c-name{font-size:12px;font-weight:900;color:var(--iron);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.c-meta{font-size:10px;color:var(--muted);font-weight:700;margin-top:1px;}
+
+/* ============ MODALS (RECEIPT, UPGRADES, RECIPES, ATLAS, SETTINGS) ============ */
+.modal-backdrop{
+  position:absolute;inset:0;background:rgba(20,16,15,0.68);
+  z-index:60;display:none;align-items:center;justify-content:center;padding:14px;
+}
+.modal-backdrop.open{display:flex;}
+.modal-box{
+  width:100%;max-height:88%;background:var(--cream);border-radius:20px;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 20px 44px rgba(0,0,0,0.45);border:2px solid var(--copper);
+}
+.modal-head{
+  background:var(--iron);color:var(--cream);padding:13px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-body{
+  flex:1;overflow-y:auto;padding:14px;
+}
+
+/* Thermal Receipt */
+.receipt-paper{
+  background:#FFFDF7;border:1.5px dashed #C7B9A5;border-radius:12px;
+  padding:16px 14px;color:var(--iron);
+}
+.receipt-head{text-align:center;border-bottom:1.5px dashed #C7B9A5;padding-bottom:10px;margin-bottom:10px;}
+.receipt-studio{font-size:11px;font-weight:900;letter-spacing:0.22em;color:var(--copper);}
+.receipt-title{font-size:18px;font-weight:900;margin-top:2px;}
+.receipt-row{
+  display:flex;justify-content:space-between;font-size:13px;font-weight:700;
+  padding:4px 0;
+}
+.receipt-row.pos{color:var(--basil);}
+.receipt-row.neg{color:var(--tomato);}
+.receipt-total{
+  border-top:2px solid var(--iron);margin-top:8px;padding-top:8px;
+  display:flex;justify-content:space-between;font-size:17px;font-weight:900;
+}
+.receipt-foot{
+  text-align:center;margin-top:12px;padding-top:10px;border-top:1.5px dashed #C7B9A5;
+  font-size:10px;font-weight:800;color:var(--muted);letter-spacing:0.08em;
+}
+.modal-actions{
+  display:flex;gap:8px;margin-top:12px;
+}
+.btn-sec{
+  flex:1;padding:12px;border-radius:12px;background:var(--oak);color:var(--iron);
+  font-weight:900;font-size:13px;border:1.5px solid var(--oak-deep);
+}
+.btn-pri{
+  flex:1;padding:12px;border-radius:12px;background:var(--copper);color:#FFF9F0;
+  font-weight:900;font-size:13px;box-shadow:0 4px 0 var(--copper-dark);
+}
+.btn-pri:active{transform:translateY(2px);box-shadow:0 2px 0 var(--copper-dark);}
+
+/* Upgrade & Recipe Cards */
+.list-card{
+  background:#FFFFFF;border:1.5px solid var(--oak-deep);border-radius:14px;
+  padding:12px;margin-bottom:9px;display:flex;align-items:center;gap:11px;
+}
+.list-icon{
+  width:42px;height:42px;border-radius:11px;background:var(--oak);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.list-info{flex:1;min-width:0;}
+.list-title{font-size:14px;font-weight:900;color:var(--iron);}
+.list-desc{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3;}
+.buy-btn{
+  background:var(--basil);color:#FFF9F0;font-size:12px;font-weight:900;
+  padding:8px 11px;border-radius:10px;white-space:nowrap;
+}
+.buy-btn:disabled{background:#C8BFB5;color:#786E67;cursor:not-allowed;}
+.lvl-dots{display:flex;gap:4px;margin-top:5px;}
+.lvl-dot{width:14px;height:5px;border-radius:99px;background:var(--oak-deep);}
+.lvl-dot.on{background:var(--copper);}
+
+/* Toast Notification */
+#toast{
+  position:absolute;top:calc(54px + var(--safe-t));left:50%;
+  transform:translateX(-50%) translateY(-16px);
+  background:var(--iron);color:var(--cream);
+  padding:9px 14px;border-radius:12px;font-size:12px;font-weight:800;
+  box-shadow:0 10px 24px rgba(0,0,0,0.38);z-index:95;
+  opacity:0;pointer-events:none;transition:opacity 0.2s, transform 0.2s;
+  max-width:92%;text-align:center;border:1.5px solid var(--gold);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.err{background:var(--tomato);border-color:#FFD2CC;}
+#toast.ok{background:var(--basil);border-color:#B7E4C7;}
+
+.atlas-card{
+  background:#FFFFFF;border:1.5px solid var(--oak-deep);border-radius:12px;
+  padding:10px 12px;margin-bottom:8px;
+}
+.atlas-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.atlas-crops{font-size:11px;color:var(--muted);line-height:1.35;}
+.atlas-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.atlas-tag{
+  font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;
+  background:var(--oak);color:var(--iron);
+}
+.atlas-tag.major{background:#E3F5EB;color:var(--basil);}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="fxCanvas"></canvas>
+  <div id="toast"></div>
+
+  <!-- SPLASH SCREEN -->
+  <section id="splashScreen" class="screen active">
+    <div class="splash-emblem-wrap">
+      <div class="splash-emblem">
+        <svg width="68" height="68" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="14" r="4.5" fill="#FFF9F0"/>
+          <path d="M12 40C12 27.5 21 18 32 18C43 18 52 27.5 52 40H12Z" fill="#FFF9F0" fill-opacity="0.95"/>
+          <rect x="8" y="42" width="48" height="6" rx="3" fill="#F2B705"/>
+          <path d="M22 33C24 27 28 24 32 24" stroke="#D96B27" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="32" cy="34" r="5" stroke="#231F20" stroke-width="2"/>
+          <path d="M32 29V39M27 34H37" stroke="#231F20" stroke-width="1.8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="splash-studio">USMAN STUDIOS PRESENTS</div>
+    <h1 class="splash-title">ORIGIN KITCHEN</h1>
+    <div class="splash-sub">Global Ingredient Bistro &amp; Trade Tycoon</div>
+    <button id="btnEnterKitchen" class="btn-copper">Enter Kitchen</button>
+    <div class="splash-copy">© 2026 USMAN STUDIOS • ALL RIGHTS RESERVED</div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section id="menuScreen" class="screen">
+    <div class="menu-header">
+      <div>
+        <div class="menu-brand-small">USMAN STUDIOS</div>
+        <div class="menu-brand-title">ORIGIN KITCHEN</div>
+      </div>
+      <button id="btnMenuMute" class="hud-btn" aria-label="Toggle Sound">🔊</button>
+    </div>
+
+    <div class="menu-stats">
+      <div class="stat-card">
+        <div class="stat-lbl">Career Day</div>
+        <div id="statDay" class="stat-val mono">1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Bankroll</div>
+        <div id="statCash" class="stat-val green mono">$90</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Reputation</div>
+        <div id="statStars" class="stat-val gold mono">★ 3.5</div>
+      </div>
+    </div>
+
+    <button id="btnStartCareer" class="mode-btn mode-career">
+      <div class="mode-icon">👨‍🍳</div>
+      <div>
+        <div class="mode-title">Career Bistro</div>
+        <div class="mode-desc">Source real global crops, cook signature dishes, and grow a 5-Star empire.</div>
+      </div>
+      <div id="careerBadge" class="mode-badge mono">DAY 1</div>
+    </button>
+
+    <button id="btnStartRush" class="mode-btn mode-rush">
+      <div class="mode-icon">🔥</div>
+      <div>
+        <div class="mode-title">Endless Dinner Rush</div>
+        <div class="mode-desc">Survive escalating multi-order waves. 3 missed orders ends the shift!</div>
+      </div>
+      <div id="rushBadge" class="mode-badge mono">BEST 0</div>
+    </button>
+
+    <div class="menu-grid">
+      <button id="btnOpenUpgrades" class="nav-tile">
+        <div class="nav-tile-top"><span>🛠️</span><span class="nav-tile-tag">6 TIERS</span></div>
+        <div class="nav-tile-title">Kitchen Upgrades</div>
+        <div class="nav-tile-sub">Burners, counter, cooler &amp; air-freight</div>
+      </button>
+      <button id="btnOpenRecipes" class="nav-tile">
+        <div class="nav-tile-top"><span>📖</span><span id="recipeCountTag" class="nav-tile-tag">18 DISHES</span></div>
+        <div class="nav-tile-title">Recipe Book</div>
+        <div class="nav-tile-sub">Global menu &amp; ingredient lists</div>
+      </button>
+      <button id="btnOpenAtlas" class="nav-tile">
+        <div class="nav-tile-top"><span>🌍</span><span class="nav-tile-tag">118 NATIONS</span></div>
+        <div class="nav-tile-title">Origin Atlas</div>
+        <div class="nav-tile-sub">Verified PDF crops &amp; exports guide</div>
+      </button>
+      <button id="btnOpenSettings" class="nav-tile">
+        <div class="nav-tile-top"><span>⚙️</span><span class="nav-tile-tag">AUDIO</span></div>
+        <div class="nav-tile-title">Settings</div>
+        <div class="nav-tile-sub">Sound, how to play &amp; reset save</div>
+      </button>
+    </div>
+
+    <div class="menu-footer">© 2026 USMAN STUDIOS • All Rights Reserved</div>
+  </section>
+
+  <!-- LIVE KITCHEN SCREEN -->
+  <section id="gameScreen" class="screen">
+    <div class="hud-bar">
+      <button id="btnPauseGame" class="hud-btn" aria-label="Menu">☰</button>
+      <div class="hud-pill">
+        <span id="hudModeLbl" class="hud-pill-lbl">DAY 1</span>
+        <span id="hudProgress" class="hud-pill-val mono">0/8</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-pill-lbl">BUDGET</span>
+        <span id="hudCash" class="hud-pill-val money mono">$90.00</span>
+      </div>
+      <div class="hud-pill">
+        <span id="hudRightLbl" class="hud-pill-lbl">STARS</span>
+        <span id="hudRightVal" class="hud-pill-val mono">★ 3.5</span>
+      </div>
+      <div class="hud-spacer"></div>
+      <button id="btnGameMute" class="hud-btn" aria-label="Toggle Sound">🔊</button>
+    </div>
+
+    <!-- Top Brushed Steel Ticket Rail -->
+    <div class="ticket-rail-wrap">
+      <div class="steel-bar"></div>
+      <div id="ticketsRow" class="tickets-row"></div>
+    </div>
+
+    <!-- 3D Isometric Kitchen Stage -->
+    <div class="kitchen-stage">
+      <div class="counter-3d-wrap">
+        <div class="stove-3d">
+          <div id="burnersGrid" class="burners-grid"></div>
+          <div class="studio-plaque">USMAN STUDIOS • ORIGIN KITCHEN</div>
+        </div>
+      </div>
+
+      <!-- Service Pass + 3D Brass Bell -->
+      <div class="service-pass">
+        <div id="passPlates" class="pass-plates">
+          <span class="pass-empty">Finished dishes slide here — ring bell to serve!</span>
+        </div>
+        <button id="btnBrassBell" class="brass-bell-btn" aria-label="Ring Service Bell">
+          <span id="bellBadge" class="bell-badge mono">0</span>
+          <span class="bell-knob"></span>
+          <span class="bell-dome"></span>
+          <span class="bell-base"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Pantry & Market Dock -->
+    <div class="bottom-dock">
+      <div id="pantryStrip" class="pantry-strip"></div>
+      <button id="btnEmergencyLoan" class="loan-btn">+$40 Loan</button>
+      <button id="btnOpenMarket" class="market-open-btn">🌍 Market</button>
+    </div>
+  </section>
+
+  <!-- SOURCING MARKET DRAWER -->
+  <div id="marketBackdrop" class="drawer-backdrop">
+    <div id="marketDrawer" class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div id="marketTitle" class="drawer-title">Global Sourcing Market</div>
+          <div id="marketSub" class="drawer-sub">Pick a country that really produces this ingredient</div>
+        </div>
+        <button id="btnCloseMarket" class="close-x" aria-label="Close Market">✕</button>
+      </div>
+      <div id="ingPickerBar" class="ing-picker-bar"></div>
+      <div class="market-controls">
+        <div class="market-row">
+          <input id="marketSearch" class="search-input" type="search" placeholder="Search 118 countries..." autocomplete="off">
+          <div class="qty-toggle">
+            <button id="btnQty1" class="qty-btn active">1x</button>
+            <button id="btnQty3" class="qty-btn">3x Crate</button>
+          </div>
+        </div>
+        <div id="regionPills" class="region-pills"></div>
+      </div>
+      <div id="countryGrid" class="country-grid"></div>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL (RECEIPT / UPGRADES / RECIPES / ATLAS / SETTINGS) -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="modalTitle" class="drawer-title">Modal</div>
+        <button id="btnCloseModal" class="close-x" aria-label="Close">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. VERIFIED 118-COUNTRY ENCYCLOPEDIA DATABASE (PDF SECTION 5)
+   ============================================================ */
+const COUNTRIES = [{"c":"AF","n":"Afghanistan","r":"Asia","i":["wheat","rice","dairy","potatoes","corn","grapes"],"m":["wheat","dairy","grapes"],"s":"wheat, milk, grapes, watermelons, potatoes"},{"c":"AL","n":"Albania","r":"Europe","i":["wheat","tomatoes","dairy","potatoes","corn","olives","grapes"],"m":["tomatoes","dairy","corn"],"s":"milk, maize, tomatoes, watermelons, potatoes"},{"c":"DZ","n":"Algeria","r":"Africa","i":["wheat","tomatoes","dairy","potatoes","citrus"],"m":["wheat","potatoes"],"s":"potatoes, watermelons, wheat, milk, onions"},{"c":"AO","n":"Angola","r":"Africa","i":["tomatoes","potatoes","corn","sugar","citrus","bananas"],"m":["corn","bananas"],"s":"cassava, bananas, maize, sweet potatoes, sugarcane"},{"c":"AR","n":"Argentina","r":"Americas","i":["wheat","beef","chicken","dairy","potatoes","corn","sugar","soybeans"],"m":["corn","sugar","soybeans"],"s":"maize, soybeans, sugarcane, wheat, milk"},{"c":"AU","n":"Australia","r":"Oceania","i":["wheat","beef","dairy","sugar","grapes"],"m":["wheat","sugar"],"s":"wheat, sugarcane, barley, rapeseed, milk"},{"c":"AT","n":"Austria","r":"Europe","i":["wheat","dairy","potatoes","corn","sugar","soybeans","grapes"],"m":["dairy","corn","sugar"],"s":"milk, sugar beets, maize, wheat, barley"},{"c":"BD","n":"Bangladesh","r":"Asia","i":["rice","dairy","potatoes","corn","sugar"],"m":["rice","dairy","potatoes"],"s":"rice, milk, potatoes, maize, sugarcane"},{"c":"BY","n":"Belarus","r":"Europe","i":["wheat","beef","chicken","dairy","potatoes","corn","sugar"],"m":["beef","chicken","dairy","potatoes","sugar"],"s":"milk, sugar beets, potatoes, wheat, triticale"},{"c":"BE","n":"Belgium","r":"Europe","i":["wheat","chicken","dairy","potatoes","corn","sugar"],"m":["dairy","potatoes","sugar"],"s":"sugar beets, milk, potatoes, wheat, pork"},{"c":"BO","n":"Bolivia","r":"Americas","i":["rice","beef","chicken","dairy","potatoes","corn","sugar","soybeans"],"m":["corn","sugar","soybeans"],"s":"sugarcane, soybeans, maize, potatoes, sorghum"},{"c":"BR","n":"Brazil","r":"Americas","i":["wheat","rice","beef","chicken","dairy","corn","sugar","citrus","soybeans"],"m":["corn","sugar","soybeans"],"s":"sugarcane, soybeans, maize, milk, cassava"},{"c":"BG","n":"Bulgaria","r":"Europe","i":["wheat","tomatoes","dairy","potatoes","corn","grapes"],"m":["wheat","corn"],"s":"wheat, maize, sunflower seeds, barley, milk"},{"c":"BI","n":"Burundi","r":"Africa","i":["rice","coffee","potatoes","corn","sugar","bananas","tea"],"m":["coffee","bananas","tea"],"s":"cassava, bananas, sweet potatoes, beans, maize"},{"c":"KH","n":"Cambodia","r":"Asia","i":["rice","corn","sugar","bananas"],"m":["rice","corn"],"s":"cassava, rice, maize, sugarcane, vegetables"},{"c":"CM","n":"Cameroon","r":"Africa","i":["tomatoes","corn","sugar","bananas","cocoa"],"m":["cocoa"],"s":"cassava, plantains, oil palm fruit, maize, taro"},{"c":"CA","n":"Canada","r":"Americas","i":["wheat","dairy","potatoes","corn","soybeans"],"m":["wheat","corn"],"s":"wheat, rapeseed, maize, milk, barley"},{"c":"CF","n":"Central African Republic","r":"Africa","i":["coffee","beef","dairy","corn","sugar"],"m":[],"s":"cassava, groundnuts, yams, coffee, maize"},{"c":"CL","n":"Chile","r":"Americas","i":["wheat","tomatoes","chicken","dairy","potatoes","corn","sugar","seafood","grapes"],"m":["dairy","seafood","grapes"],"s":"grapes, milk, apples, wheat, tomatoes"},{"c":"CN","n":"China","r":"Asia","i":["wheat","rice","tomatoes","potatoes","corn","sugar"],"m":["rice","corn"],"s":"maize, rice, vegetables, wheat, sugarcane"},{"c":"CO","n":"Colombia","r":"Americas","i":["rice","coffee","chicken","dairy","potatoes","corn","sugar","bananas"],"m":["coffee","dairy","sugar"],"s":"sugarcane, oil palm fruit, milk, rice, plantains"},{"c":"CR","n":"Costa Rica","r":"Americas","i":["beef","chicken","dairy","sugar","citrus","bananas"],"m":["sugar","bananas"],"s":"sugarcane, pineapples, bananas, oil palm fruit, milk"},{"c":"HR","n":"Croatia","r":"Europe","i":["wheat","dairy","potatoes","corn","sugar","soybeans","grapes"],"m":["wheat","corn","sugar"],"s":"maize, wheat, sugar beets, milk, barley"},{"c":"CU","n":"Cuba","r":"Americas","i":["tomatoes","dairy","sugar","bananas"],"m":["sugar"],"s":"sugarcane, cassava, plantains, vegetables, mangoes/guavas"},{"c":"CY","n":"Cyprus","r":"Europe","i":["wheat","chicken","dairy","potatoes","olives","grapes"],"m":["dairy","potatoes"],"s":"milk, potatoes, sheep milk, pork, goat milk"},{"c":"CZ","n":"Czech Republic","r":"Europe","i":["wheat","chicken","dairy","potatoes","corn","sugar"],"m":["wheat","dairy","sugar"],"s":"wheat, sugar beets, milk, barley, rapeseed"},{"c":"DK","n":"Denmark","r":"Europe","i":["wheat","chicken","dairy","potatoes","sugar","seafood"],"m":["wheat","dairy","potatoes","seafood"],"s":"milk, wheat, potatoes, barley, sugar beets"},{"c":"DO","n":"Dominican Republic","r":"Americas","i":["rice","dairy","sugar","bananas"],"m":["sugar","bananas"],"s":"sugarcane, bananas, papayas, plantains, avocados"},{"c":"EC","n":"Ecuador","r":"Americas","i":["rice","chicken","dairy","corn","sugar","bananas","cocoa","seafood"],"m":["dairy","sugar","bananas","seafood"],"s":"bananas, sugarcane, milk, oil palm fruit, maize"},{"c":"EG","n":"Egypt","r":"Africa","i":["wheat","rice","tomatoes","dairy","potatoes","corn","sugar","citrus"],"m":["wheat","sugar"],"s":"sugarcane, sugar beets, wheat, maize, potatoes"},{"c":"SV","n":"El Salvador","r":"Americas","i":["chicken","dairy","corn","sugar","citrus"],"m":["dairy","corn","sugar"],"s":"sugarcane, maize, milk, chicken, sorghum"},{"c":"GQ","n":"Equatorial Guinea","r":"Africa","i":["coffee","chicken","bananas","cocoa"],"m":[],"s":"sweet potatoes, cassava, plantains, oil palm fruit, root vegetables"},{"c":"ET","n":"Ethiopia","r":"Africa","i":["wheat","coffee","dairy","potatoes","corn"],"m":["wheat","coffee","corn"],"s":"maize, cereals, wheat, milk, sorghum"},{"c":"FJ","n":"Fiji","r":"Oceania","i":["chicken","dairy","sugar","seafood"],"m":["sugar","seafood"],"s":"sugarcane, cassava, taro, vegetables, chicken"},{"c":"FI","n":"Finland","r":"Europe","i":["wheat","chicken","dairy","potatoes","sugar"],"m":["dairy"],"s":"milk, barley, oats, wheat, potatoes"},{"c":"FR","n":"France","r":"Europe","i":["wheat","dairy","potatoes","corn","sugar","grapes"],"m":["wheat","dairy","sugar"],"s":"wheat, sugar beets, milk, maize, barley"},{"c":"DE","n":"Germany","r":"Europe","i":["wheat","dairy","potatoes","corn","sugar"],"m":["wheat","dairy","sugar"],"s":"milk, sugar beets, wheat, potatoes, barley"},{"c":"GH","n":"Ghana","r":"Africa","i":["rice","corn","citrus","cocoa"],"m":["cocoa"],"s":"cassava, yams, plantains, maize, oil palm fruit"},{"c":"GB","n":"Great Britain","r":"Europe","i":["wheat","beef","chicken","dairy","potatoes","sugar"],"m":["wheat","dairy","sugar"],"s":"milk, wheat, sugar beets, barley, potatoes"},{"c":"GR","n":"Greece","r":"Europe","i":["wheat","tomatoes","dairy","corn","citrus","olives","grapes"],"m":["wheat","dairy","corn","olives"],"s":"maize, wheat, sheep milk, oranges, tomatoes"},{"c":"GT","n":"Guatemala","r":"Americas","i":["coffee","tomatoes","chicken","dairy","potatoes","corn","sugar","bananas"],"m":["coffee","sugar","bananas"],"s":"sugarcane, bananas, oil palm fruit, maize, cantaloupes/melons"},{"c":"GN","n":"Guinea","r":"Africa","i":["rice","potatoes","corn","cocoa"],"m":["rice","corn","cocoa"],"s":"rice, cassava, maize, groundnuts, oil palm fruit"},{"c":"HT","n":"Haiti","r":"Americas","i":["rice","corn","sugar","bananas"],"m":["sugar"],"s":"sugarcane, cassava, plantains, bananas, mangoes/guavas"},{"c":"HN","n":"Honduras","r":"Americas","i":["coffee","chicken","dairy","corn","sugar","citrus","bananas","seafood"],"m":["coffee","corn","sugar","seafood"],"s":"sugarcane, oil palm fruit, maize, milk, bananas"},{"c":"HU","n":"Hungary","r":"Europe","i":["wheat","dairy","corn","sugar","grapes"],"m":["wheat","corn"],"s":"maize, wheat, barley, milk, sunflower seeds"},{"c":"IS","n":"Iceland","r":"Europe","i":["beef","chicken","dairy","potatoes","seafood"],"m":["chicken","dairy","seafood"],"s":"milk, chicken, lamb/mutton, barley, potatoes"},{"c":"IN","n":"India","r":"Asia","i":["wheat","rice","dairy","potatoes","corn","sugar","bananas"],"m":["rice","dairy","sugar"],"s":"sugarcane, rice, milk, wheat, bison milk"},{"c":"ID","n":"Indonesia","r":"Asia","i":["rice","chicken","corn","sugar","bananas"],"m":["rice","sugar"],"s":"oil palm fruit, rice, sugarcane, maize, coconuts"},{"c":"IR","n":"Iran","r":"Asia","i":["wheat","rice","tomatoes","dairy","potatoes","sugar","citrus"],"m":["wheat","dairy","sugar"],"s":"wheat, sugarcane, milk, sugar beets, rice"},{"c":"IE","n":"Ireland","r":"Europe","i":["wheat","beef","chicken","dairy","potatoes"],"m":["beef","dairy"],"s":"milk, barley, beef, wheat, potatoes"},{"c":"IL","n":"Israel","r":"Asia","i":["tomatoes","beef","chicken","dairy","potatoes","citrus","bananas"],"m":["chicken","dairy","potatoes"],"s":"milk, chicken, potatoes, tomatoes, tangerines/mandarins"},{"c":"IT","n":"Italy","r":"Europe","i":["wheat","rice","tomatoes","dairy","corn","sugar","citrus","olives","grapes"],"m":["wheat","dairy","grapes"],"s":"milk, wheat, grapes, tomatoes, maize"},{"c":"CI","n":"Ivory Coast","r":"Africa","i":["rice","corn","sugar","cocoa"],"m":["cocoa"],"s":"yams, cassava, oil palm fruit, cocoa beans, sugarcane"},{"c":"JM","n":"Jamaica","r":"Americas","i":["chicken","dairy","sugar","citrus","bananas"],"m":["dairy","sugar"],"s":"sugarcane, goat milk, yams, chicken, oranges"},{"c":"JP","n":"Japan","r":"Asia","i":["rice","chicken","dairy","potatoes","sugar"],"m":["rice","dairy","sugar"],"s":"rice, milk, sugar beets, vegetables, eggs"},{"c":"JO","n":"Jordan","r":"Asia","i":["tomatoes","chicken","dairy","potatoes","olives"],"m":["tomatoes","chicken","dairy"],"s":"tomatoes, milk, chicken, potatoes, olives"},{"c":"KZ","n":"Kazakhstan","r":"Asia","i":["wheat","tomatoes","dairy","potatoes","corn"],"m":["wheat","dairy"],"s":"wheat, milk, barley, potatoes, watermelons"},{"c":"KE","n":"Kenya","r":"Africa","i":["dairy","potatoes","corn","sugar","bananas","tea"],"m":["dairy","corn","sugar","tea"],"s":"sugarcane, milk, maize, bananas, tea"},{"c":"LA","n":"Laos","r":"Asia","i":["rice","coffee","corn","sugar","bananas"],"m":["rice"],"s":"cassava, root vegetables, rice, sugarcane, vegetables"},{"c":"LB","n":"Lebanon","r":"Asia","i":["wheat","tomatoes","chicken","dairy","potatoes","citrus","olives"],"m":["tomatoes","dairy","potatoes"],"s":"potatoes, milk, tomatoes, apples, oranges"},{"c":"LY","n":"Libya","r":"Africa","i":["wheat","tomatoes","chicken","dairy","potatoes","olives"],"m":["potatoes"],"s":"potatoes, onions, watermelons, tomatoes, dates"},{"c":"MG","n":"Madagascar","r":"Africa","i":["rice","dairy","potatoes","corn","sugar","bananas"],"m":["rice","sugar"],"s":"rice, sugarcane, cassava, sweet potatoes, milk"},{"c":"MW","n":"Malawi","r":"Africa","i":["tomatoes","potatoes","corn","sugar","tea","soybeans"],"m":["corn","sugar","tea","soybeans"],"s":"sweet potatoes, cassava, maize, sugarcane, mangoes/guavas"},{"c":"MY","n":"Malaysia","r":"Asia","i":["rice","chicken","bananas"],"m":["rice","chicken"],"s":"oil palm fruit, rice, chicken, eggs, tropical fruits"},{"c":"MU","n":"Mauritius","r":"Africa","i":["tomatoes","chicken","potatoes","sugar","bananas","seafood"],"m":["chicken","sugar","seafood"],"s":"sugarcane, chicken, pumpkins/squash, tomatoes, eggs"},{"c":"MX","n":"Mexico","r":"Americas","i":["wheat","tomatoes","chicken","dairy","corn","sugar","citrus"],"m":["dairy","corn","sugar"],"s":"sugarcane, maize, milk, oranges, sorghum"},{"c":"MA","n":"Morocco","r":"Africa","i":["wheat","tomatoes","dairy","potatoes","sugar","citrus","olives"],"m":["wheat","tomatoes","dairy","potatoes"],"s":"wheat, milk, potatoes, sugar beets, tomatoes"},{"c":"MZ","n":"Mozambique","r":"Africa","i":["tomatoes","potatoes","corn","sugar","bananas"],"m":["corn","sugar"],"s":"cassava, maize, sugarcane, tomatoes, beans"},{"c":"MM","n":"Myanmar","r":"Asia","i":["rice","corn","sugar"],"m":["rice","sugar"],"s":"rice, sugarcane, vegetables, beans, maize"},{"c":"NA","n":"Namibia","r":"Africa","i":["wheat","beef","dairy","corn","seafood","grapes"],"m":["dairy","corn","seafood"],"s":"root vegetables, milk, maize, beef, grapes"},{"c":"NP","n":"Nepal","r":"Asia","i":["wheat","rice","dairy","potatoes","corn","sugar","bananas"],"m":["rice","potatoes"],"s":"rice, vegetables, potatoes, sugarcane, maize"},{"c":"NL","n":"Netherlands","r":"Europe","i":["wheat","tomatoes","beef","chicken","dairy","potatoes","sugar"],"m":["dairy","potatoes","sugar"],"s":"milk, sugar beets, potatoes, onions, pork"},{"c":"NZ","n":"New Zealand","r":"Oceania","i":["wheat","beef","chicken","dairy","potatoes","grapes"],"m":["beef","dairy"],"s":"milk, beef, kiwifruit, apples, grapes"},{"c":"NI","n":"Nicaragua","r":"Americas","i":["rice","coffee","beef","chicken","dairy","corn","sugar"],"m":["rice","coffee","beef","dairy","sugar"],"s":"sugarcane, milk, rice, oil palm fruit, maize"},{"c":"NG","n":"Nigeria","r":"Africa","i":["rice","corn","bananas","cocoa"],"m":["corn","cocoa"],"s":"cassava, yams, maize, oil palm fruit, rice"},{"c":"NO","n":"Norway","r":"Europe","i":["wheat","beef","chicken","dairy","potatoes","seafood"],"m":["dairy","potatoes","seafood"],"s":"milk, barley, potatoes, oats, wheat"},{"c":"PK","n":"Pakistan","r":"Asia","i":["wheat","rice","chicken","dairy","potatoes","corn","sugar"],"m":["wheat","rice","dairy","sugar"],"s":"sugarcane, bison milk, wheat, milk, rice"},{"c":"PS","n":"Palestine","r":"Asia","i":["tomatoes","chicken","dairy","potatoes","olives"],"m":["tomatoes","olives"],"s":"tomatoes, cucumbers, olives, poultry, milk"},{"c":"PA","n":"Panama","r":"Americas","i":["rice","chicken","dairy","corn","sugar","citrus","bananas","seafood"],"m":["rice","sugar","bananas","seafood"],"s":"sugarcane, rice, bananas, oranges, oil palm fruit"},{"c":"PG","n":"Papua New Guinea","r":"Oceania","i":["sugar","bananas"],"m":["bananas"],"s":"oil palm fruit, coconuts, bananas, fruits, sweet potatoes"},{"c":"PY","n":"Paraguay","r":"Americas","i":["wheat","rice","beef","dairy","corn","sugar","citrus","bananas","soybeans"],"m":["beef","corn","sugar","soybeans"],"s":"soybeans, sugarcane, maize, cassava, wheat"},{"c":"PE","n":"Peru","r":"Americas","i":["rice","chicken","dairy","potatoes","corn","sugar","bananas","grapes"],"m":["rice","potatoes","sugar","grapes"],"s":"sugarcane, potatoes, rice, bananas, milk"},{"c":"PH","n":"Philippines","r":"Asia","i":["rice","corn","sugar","bananas"],"m":["rice","sugar"],"s":"sugarcane, rice, coconuts, maize, bananas"},{"c":"PL","n":"Poland","r":"Europe","i":["wheat","dairy","potatoes","corn","sugar"],"m":["wheat","dairy","sugar"],"s":"sugar beets, milk, wheat, maize, potatoes"},{"c":"PT","n":"Portugal","r":"Europe","i":["tomatoes","chicken","dairy","potatoes","corn","citrus","olives","grapes"],"m":["tomatoes","dairy","olives"],"s":"milk, tomatoes, olives, grapes, maize"},{"c":"RO","n":"Romania","r":"Europe","i":["wheat","dairy","potatoes","corn","grapes"],"m":["wheat","dairy","corn"],"s":"wheat, maize, milk, sunflower seeds, barley"},{"c":"RU","n":"Russia","r":"Europe","i":["wheat","chicken","dairy","potatoes","corn","sugar","soybeans"],"m":["wheat","dairy","sugar"],"s":"wheat, sugar beets, milk, barley, potatoes"},{"c":"RW","n":"Rwanda","r":"Africa","i":["coffee","potatoes","corn","bananas","tea"],"m":["coffee","bananas","tea"],"s":"bananas, cassava, sweet potatoes, plantains, potatoes"},{"c":"WS","n":"Samoa","r":"Oceania","i":["dairy","bananas","seafood"],"m":["bananas","seafood"],"s":"coconuts, bananas, taro, tropical fruits, pineapples"},{"c":"SM","n":"San Marino","r":"Europe","i":["wheat","beef","dairy","corn","olives","grapes"],"m":["wheat","corn","grapes"],"s":"wheat, grapes, corn, olives; cattle, pigs"},{"c":"SA","n":"Saudi Arabia","r":"Asia","i":["wheat","tomatoes","chicken","dairy","potatoes","olives"],"m":["chicken","dairy"],"s":"milk, dates, chicken, wheat, tomatoes"},{"c":"SN","n":"Senegal","r":"Africa","i":["rice","dairy","corn","sugar","seafood"],"m":["rice","seafood"],"s":"rice, groundnuts, watermelons, millet, cassava"},{"c":"RS","n":"Serbia","r":"Europe","i":["wheat","dairy","potatoes","corn","sugar","soybeans"],"m":["wheat","corn","sugar"],"s":"maize, wheat, sugar beets, milk, sunflower seeds"},{"c":"SL","n":"Sierra Leone","r":"Africa","i":["rice","dairy","sugar","citrus","cocoa"],"m":["rice","cocoa"],"s":"cassava, rice, oil palm fruit, vegetables, sweet potatoes"},{"c":"SB","n":"Solomon Islands","r":"Oceania","i":["cocoa","seafood"],"m":["seafood"],"s":"oil palm fruit, coconuts, sweet potatoes, yams, taro"},{"c":"ZA","n":"South Africa","r":"Africa","i":["wheat","chicken","dairy","potatoes","corn","sugar","citrus","soybeans","grapes"],"m":["dairy","corn","sugar"],"s":"sugarcane, maize, milk, soybeans, potatoes"},{"c":"KR","n":"South Korea","r":"Asia","i":["rice","chicken","dairy","potatoes","citrus"],"m":["rice"],"s":"rice, vegetables, cabbages, milk, onions"},{"c":"ES","n":"Spain","r":"Europe","i":["wheat","tomatoes","dairy","corn","sugar","citrus","olives","grapes"],"m":["dairy","olives"],"s":"milk, olives, pork, grapes, wheat"},{"c":"LK","n":"Sri Lanka","r":"Asia","i":["rice","chicken","dairy","sugar","tea"],"m":["rice","tea"],"s":"rice, coconuts, tea, sugarcane, plantains"},{"c":"SD","n":"Sudan","r":"Africa","i":["dairy","sugar","bananas"],"m":["dairy","sugar"],"s":"sugarcane, sorghum, milk, onions, groundnuts"},{"c":"SE","n":"Sweden","r":"Europe","i":["wheat","beef","chicken","dairy","potatoes","sugar"],"m":["wheat","dairy","sugar"],"s":"milk, wheat, sugar beets, barley, potatoes"},{"c":"CH","n":"Switzerland","r":"Europe","i":["wheat","beef","dairy","potatoes","corn","sugar","grapes"],"m":["wheat","dairy","sugar"],"s":"milk, sugar beets, wheat, potatoes, pork"},{"c":"SY","n":"Syria","r":"Asia","i":["wheat","tomatoes","dairy","potatoes","corn","citrus","olives","grapes"],"m":["wheat","tomatoes","dairy","olives"],"s":"wheat, barley, milk, sheep milk, tomatoes"},{"c":"ST","n":"São Tomé and Príncipe","r":"Africa","i":["bananas","cocoa"],"m":["cocoa"],"s":"plantains, oil palm fruit, taro, bananas, fruits"},{"c":"TZ","n":"Tanzania","r":"Africa","i":["rice","dairy","corn","sugar","bananas"],"m":["corn"],"s":"maize, cassava, sweet potatoes, bananas, milk"},{"c":"TH","n":"Thailand","r":"Asia","i":["rice","chicken","corn","sugar"],"m":["rice","sugar"],"s":"sugarcane, rice, cassava, oil palm fruit, maize"},{"c":"TL","n":"Timor-Leste","r":"Asia","i":["rice","coffee","corn"],"m":["rice","coffee","corn"],"s":"maize, rice, coconuts, root vegetables, vegetables"},{"c":"TN","n":"Tunisia","r":"Africa","i":["wheat","tomatoes","dairy","potatoes","citrus","olives"],"m":["tomatoes","dairy","olives"],"s":"milk, tomatoes, olives, onions, chillies/peppers"},{"c":"TR","n":"Turkey","r":"Asia","i":["wheat","tomatoes","dairy","potatoes","corn","sugar","grapes"],"m":["wheat","dairy","sugar"],"s":"sugar beets, wheat, milk, tomatoes, barley"},{"c":"UG","n":"Uganda","r":"Africa","i":["coffee","dairy","potatoes","corn","sugar","tea","seafood"],"m":["coffee","dairy","sugar","seafood"],"s":"plantains, sugarcane, milk, maize, cassava"},{"c":"UA","n":"Ukraine","r":"Europe","i":["wheat","tomatoes","dairy","potatoes","corn","sugar","soybeans"],"m":["wheat","potatoes","corn","soybeans"],"s":"maize, wheat, potatoes, sugar beets, sunflower seeds"},{"c":"US","n":"United States","r":"Americas","i":["wheat","tomatoes","chicken","dairy","potatoes","corn","sugar","soybeans"],"m":["dairy","corn","soybeans"],"s":"maize, soybeans, milk, wheat, sugar beets"},{"c":"UY","n":"Uruguay","r":"Americas","i":["wheat","rice","beef","dairy","corn","sugar","soybeans"],"m":["wheat","rice","beef","dairy"],"s":"milk, rice, wheat, barley, soybeans"},{"c":"UZ","n":"Uzbekistan","r":"Asia","i":["wheat","tomatoes","dairy","potatoes","grapes"],"m":["wheat","dairy"],"s":"milk, wheat, cotton, potatoes, carrots/turnips"},{"c":"VE","n":"Venezuela","r":"Americas","i":["rice","chicken","dairy","potatoes","corn","sugar","bananas"],"m":["dairy","corn","sugar"],"s":"milk, sugarcane, maize, rice, plantains"},{"c":"VN","n":"Vietnam","r":"Asia","i":["rice","coffee","corn","sugar","bananas"],"m":["rice","sugar"],"s":"rice, vegetables, sugarcane, cassava, maize"},{"c":"ZM","n":"Zambia","r":"Africa","i":["wheat","beef","dairy","corn","sugar","soybeans"],"m":["corn","sugar"],"s":"sugarcane, cassava, maize, soybeans, milk"},{"c":"ZW","n":"Zimbabwe","r":"Africa","i":["wheat","tomatoes","beef","dairy","potatoes","corn","sugar","bananas"],"m":["beef","corn","sugar"],"s":"sugarcane, beef, maize, cabbages, potatoes"}];
+
+const INGREDIENTS = {
+  wheat:    {name:"Wheat",    icon:"🌾", base:4},
+  rice:     {name:"Rice",     icon:"🍚", base:4},
+  coffee:   {name:"Coffee",   icon:"☕", base:6},
+  tomatoes: {name:"Tomatoes", icon:"🍅", base:4},
+  beef:     {name:"Beef",     icon:"🥩", base:8},
+  chicken:  {name:"Chicken",  icon:"🍗", base:6},
+  dairy:    {name:"Milk/Cheese", icon:"🧀", base:5},
+  potatoes: {name:"Potatoes", icon:"🥔", base:3},
+  corn:     {name:"Corn",     icon:"🌽", base:3},
+  sugar:    {name:"Sugar",    icon:"🍬", base:4},
+  citrus:   {name:"Citrus",   icon:"🍊", base:5},
+  bananas:  {name:"Bananas",  icon:"🍌", base:4},
+  cocoa:    {name:"Cocoa",    icon:"🍫", base:7},
+  olives:   {name:"Olives",   icon:"🫒", base:6},
+  tea:      {name:"Tea",      icon:"🍵", base:6},
+  seafood:  {name:"Seafood",  icon:"🐟", base:8},
+  soybeans: {name:"Soybeans", icon:"🫘", base:5},
+  grapes:   {name:"Grapes",   icon:"🍇", base:6}
+};
+const ING_KEYS = Object.keys(INGREDIENTS);
+
+const RECIPES = [
+  {id:"espresso",   name:"Artisan Espresso",    icon:"☕", day:1, cook:4.5, pay:22, ings:["coffee","sugar"]},
+  {id:"flatbread",  name:"Golden Flatbread",    icon:"🫓", day:1, cook:5.0, pay:22, ings:["wheat","olives"]},
+  {id:"tomatosoup", name:"Tomato Bisque",       icon:"🍲", day:1, cook:5.5, pay:20, ings:["tomatoes","dairy"]},
+  {id:"chailatte",  name:"Spiced Chai Latte",   icon:"🍵", day:1, cook:4.5, pay:23, ings:["tea","dairy"]},
+  {id:"cornchowder",name:"Sweet Corn Chowder",  icon:"🥣", day:1, cook:5.5, pay:18, ings:["corn","potatoes"]},
+  {id:"pizza",      name:"Margherita Pizza",    icon:"🍕", day:2, cook:6.5, pay:32, ings:["wheat","tomatoes","dairy"]},
+  {id:"citruschk",  name:"Citrus Roast Chicken",icon:"🍗", day:2, cook:7.0, pay:34, ings:["chicken","citrus","potatoes"]},
+  {id:"burger",     name:"Classic Beef Burger", icon:"🍔", day:2, cook:7.0, pay:38, ings:["beef","wheat","tomatoes"]},
+  {id:"pancakes",   name:"Banana Pancakes",     icon:"🥞", day:3, cook:6.0, pay:30, ings:["wheat","bananas","dairy"]},
+  {id:"mezze",      name:"Mediterranean Mezze", icon:"🥗", day:3, cook:5.5, pay:36, ings:["olives","grapes","dairy"]},
+  {id:"biryani",    name:"Royal Chicken Biryani",icon:"🍛",day:3, cook:8.0, pay:46, ings:["rice","chicken","tomatoes","dairy"]},
+  {id:"sushibowl",  name:"Coastal Sushi Bowl",  icon:"🍣", day:4, cook:7.0, pay:48, ings:["rice","seafood","soybeans"]},
+  {id:"chocotart",  name:"Belgian Cocoa Tart",  icon:"🍰", day:4, cook:7.5, pay:48, ings:["cocoa","wheat","sugar","dairy"]},
+  {id:"steakfrites",name:"Steak & Corn Frites", icon:"🥩", day:4, cook:8.0, pay:46, ings:["beef","potatoes","corn"]},
+  {id:"mocha",      name:"Velvet Mocha Frappe", icon:"🧋", day:5, cook:6.0, pay:46, ings:["coffee","cocoa","dairy","sugar"]},
+  {id:"medfeast",   name:"Grand Med Feast",     icon:"🥘", day:5, cook:9.0, pay:68, ings:["wheat","olives","tomatoes","grapes","seafood"]},
+  {id:"teriyaki",   name:"Emperor Teriyaki",    icon:"🍱", day:6, cook:8.5, pay:62, ings:["rice","chicken","soybeans","citrus","sugar"]},
+  {id:"surfturf",   name:"Michelin Surf & Turf",icon:"🍽️", day:6, cook:9.5, pay:74, ings:["beef","seafood","potatoes","dairy","grapes"]}
+];
+
+const UPGRADES = [
+  {id:"burners",  name:"Extra Stove Burners",  icon:"🔥", max:2, costs:[85, 190], desc:["Cook 3 dishes at once","Cook 4 dishes at once"]},
+  {id:"counter",  name:"Expanded Dining Counter",icon:"🍽️", max:2, costs:[95, 210], desc:["3 simultaneous live orders","4 simultaneous live orders"]},
+  {id:"pantry",   name:"Walk-In Pantry Cooler",icon:"🧊", max:3, costs:[70, 145, 240], desc:["3x crates 18% off (cap 12)","3x crates 26% off (cap 18)","3x crates 35% off (cap 28)"]},
+  {id:"freight",  name:"Express Air-Freight",  icon:"✈️", max:3, costs:[80, 165, 270], desc:["-15% import & customs fees","-28% import & customs fees","-40% import & customs fees"]},
+  {id:"cookware", name:"Master Copper Cookware",icon:"🍳", max:3, costs:[90, 175, 290], desc:["+25% sear speed & +15% tips","+50% sear speed & +30% tips","+80% sear speed & +50% tips"]},
+  {id:"ambience", name:"Bistro Ambience",      icon:"🕯️", max:3, costs:[75, 155, 255], desc:["+20% customer patience","+40% customer patience","+65% customer patience"]}
+];
+
+function isoToFlag(cc){
+  if(!cc || cc.length!==2) return "🏳️";
+  return String.fromCodePoint(...cc.toUpperCase().split("").map(ch=>127397+ch.charCodeAt(0)));
+}
+
+/* ============================================================
+   2. WEB AUDIO API SYNTHESIZED CULINARY SFX (100% OFFLINE)
+   ============================================================ */
+const AudioEngine = (function(){
+  let ctx = null;
+  let muted = false;
+
+  function ensure(){
+    if(muted) return null;
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) ctx = new AC();
+    }
+    if(ctx && ctx.state === "suspended") ctx.resume().catch(()=>{});
+    return ctx;
+  }
+
+  function tone(freq, dur, type, vol, slideTo){
+    const c = ensure(); if(!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    g.gain.setValueAtTime(vol || 0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(now); osc.stop(now + dur);
+  }
+
+  function noise(dur, vol, hpFreq){
+    const c = ensure(); if(!c) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.exp(-i/(len*0.45));
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const filt = c.createBiquadFilter();
+    filt.type = "highpass";
+    filt.frequency.value = hpFreq || 2400;
+    const g = c.createGain();
+    g.gain.value = vol || 0.08;
+    src.connect(filt); filt.connect(g); g.connect(c.destination);
+    src.start();
+  }
+
+  return {
+    setMuted(m){ muted = !!m; },
+    isMuted(){ return muted; },
+    unlock(){ ensure(); },
+    ticketClip(){ tone(1320, 0.055, "triangle", 0.11, 880); setTimeout(()=>tone(1760, 0.04, "sine", 0.08), 35); },
+    cratePop(){ tone(260, 0.08, "triangle", 0.16, 540); setTimeout(()=>tone(680, 0.09, "sine", 0.12, 920), 55); },
+    panSizzle(){ noise(0.32, 0.075, 3200); tone(180, 0.12, "sine", 0.07, 120); },
+    stirTap(){ tone(440, 0.05, "triangle", 0.09, 620); noise(0.08, 0.04, 3800); },
+    brassBell(){
+      tone(1568, 0.65, "sine", 0.18);
+      tone(3136, 0.45, "sine", 0.09);
+      tone(4704, 0.25, "sine", 0.04);
+    },
+    cashChime(){
+      tone(880, 0.12, "sine", 0.13);
+      setTimeout(()=>tone(1174, 0.16, "sine", 0.14), 75);
+      setTimeout(()=>tone(1568, 0.22, "sine", 0.12), 150);
+    },
+    customsBuzz(){
+      tone(155, 0.24, "sawtooth", 0.13, 115);
+      setTimeout(()=>tone(125, 0.22, "sawtooth", 0.11, 95), 110);
+    }
+  };
+})();
+
+/* ============================================================
+   3. HTML5 CANVAS 3D STEAM, SIZZLE, FLYING ARCS & COIN PARTICLES
+   ============================================================ */
+const FX = (function(){
+  const canvas = document.getElementById("fxCanvas");
+  const ctx = canvas.getContext("2d");
+  let w=0, h=0, particles=[], arcs=[];
+
+  function resize(){
+    const rect = document.getElementById("app").getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = rect.width; h = rect.height;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  function spawnSteam(x, y){
+    particles.push({
+      type:"steam", x:x+(Math.random()-0.5)*26, y:y,
+      vx:(Math.random()-0.5)*14, vy:-28 - Math.random()*26,
+      r:6 + Math.random()*7, life:1, maxLife:0.9 + Math.random()*0.6
+    });
+  }
+  function spawnSpark(x, y){
+    particles.push({
+      type:"spark", x:x+(Math.random()-0.5)*28, y:y,
+      vx:(Math.random()-0.5)*50, vy:-30 - Math.random()*45,
+      r:2 + Math.random()*2.5, life:1, maxLife:0.35 + Math.random()*0.25
+    });
+  }
+  function spawnCoins(x, y, count){
+    for(let i=0;i<(count||12);i++){
+      const ang = -Math.PI/2 + (Math.random()-0.5)*1.5;
+      const spd = 90 + Math.random()*130;
+      particles.push({
+        type:"coin", x, y,
+        vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
+        r:5 + Math.random()*3, rot:Math.random()*6, life:1, maxLife:0.85+Math.random()*0.35
+      });
+    }
+  }
+  function spawnFlyingIngredient(icon, sx, sy, ex, ey){
+    arcs.push({icon, sx, sy, ex, ey, t:0, dur:0.46});
+    for(let i=0;i<6;i++) spawnSteam(sx, sy);
+  }
+
+  function step(dt){
+    ctx.clearRect(0, 0, w, h);
+    for(let i=particles.length-1; i>=0; i--){
+      const p = particles[i];
+      p.life -= dt / p.maxLife;
+      if(p.life <= 0){ particles.splice(i,1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if(p.type === "steam"){
+        p.r += dt * 11;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life * 0.36);
+        ctx.fillStyle = "#FFF9F0";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      } else if(p.type === "spark"){
+        p.vy += 90 * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = Math.random()>0.4 ? "#F2B705" : "#FF7A2F";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      } else if(p.type === "coin"){
+        p.vy += 320 * dt;
+        p.rot += dt * 10;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(Math.cos(p.rot), 1);
+        ctx.globalAlpha = Math.min(1, p.life * 1.4);
+        ctx.fillStyle = "#F2B705";
+        ctx.strokeStyle = "#9C6C10";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI*2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    for(let i=arcs.length-1; i>=0; i--){
+      const a = arcs[i];
+      a.t += dt / a.dur;
+      if(a.t >= 1){
+        for(let k=0;k<5;k++) spawnSpark(a.ex, a.ey);
+        arcs.splice(i,1);
+        continue;
+      }
+      const u = a.t;
+      const x = a.sx + (a.ex - a.sx)*u;
+      const y = a.sy + (a.ey - a.sy)*u - Math.sin(u*Math.PI)*92;
+      const sc = 0.85 + Math.sin(u*Math.PI)*0.55;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = "#FFF9F0";
+      ctx.strokeStyle = "#D96B27";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(a.icon, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  return {resize, spawnSteam, spawnSpark, spawnCoins, spawnFlyingIngredient, step};
+})();
+
+/* ============================================================
+   4. PERSISTENT SAVE STATE & GAME STATE
+   ============================================================ */
+const SAVE_KEY = "origin_kitchen_usman_v1";
+const DEFAULT_SAVE = {
+  day: 1,
+  cash: 90,
+  stars: 3.5,
+  rushBest: 0,
+  muted: false,
+  upgrades: {burners:0, counter:0, pantry:0, freight:0, cookware:0, ambience:0},
+  pantry: {}
+};
+
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    const parsed = JSON.parse(raw);
+    return {
+      ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+      ...parsed,
+      upgrades: {...DEFAULT_SAVE.upgrades, ...(parsed.upgrades||{})},
+      pantry: {...(parsed.pantry||{})}
+    };
+  }catch(e){
+    return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  }
+}
+function persistSave(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+}
+
+let save = loadSave();
+AudioEngine.setMuted(save.muted);
+
+let shift = null;
+let rafId = null;
+let lastTs = 0;
+let toastTimer = null;
+
+// Market drawer state
+let marketState = {
+  open: false,
+  ing: "wheat",
+  qty: 1,
+  region: "All",
+  search: "",
+  targetOrderId: null
+};
+
+/* ============================================================
+   5. HELPER CALCULATIONS (UPGRADES & ECONOMICS)
+   ============================================================ */
+function maxBurners(){ return 2 + save.upgrades.burners; }
+function maxOrders(){ return 2 + save.upgrades.counter; }
+function pantryCap(){ return [6, 12, 18, 28][save.upgrades.pantry] || 6; }
+function crateDiscount(){ return [0.10, 0.18, 0.26, 0.35][save.upgrades.pantry] || 0.10; }
+function freightMult(){ return [1.0, 0.85, 0.72, 0.60][save.upgrades.freight] || 1.0; }
+function cookSpeedMult(){ return [1.0, 1.25, 1.50, 1.80][save.upgrades.cookware] || 1.0; }
+function tipMult(){ return [1.0, 1.15, 1.30, 1.50][save.upgrades.cookware] || 1.0; }
+function patienceMult(){ return [1.0, 1.20, 1.40, 1.65][save.upgrades.ambience] || 1.0; }
+function customsFee(){ return Math.max(3, Math.round(6 * freightMult())); }
+
+function getIngredientPrice(ingKey, isMajor, qty){
+  const base = INGREDIENTS[ingKey].base;
+  const unit = Math.max(2, Math.round((isMajor ? base : base + 2) * freightMult()));
+  if(qty === 3) return Math.max(5, Math.round(unit * 3 * (1 - crateDiscount())));
+  return unit;
+}
+
+function showToast(msg, kind){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "show" + (kind ? " " + kind : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.className = ""; }, 2600);
+}
+
+/* ============================================================
+   6. SCREEN NAVIGATION & MENU UPDATES
+   ============================================================ */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(id === "menuScreen") refreshMenu();
+  if(id === "gameScreen") FX.resize();
+}
+
+function refreshMenu(){
+  document.getElementById("statDay").textContent = save.day;
+  document.getElementById("statCash").textContent = "$" + Math.round(save.cash);
+  document.getElementById("statStars").textContent = "★ " + save.stars.toFixed(1);
+  document.getElementById("careerBadge").textContent = "DAY " + save.day;
+  document.getElementById("rushBadge").textContent = "BEST " + save.rushBest;
+  const unlocked = RECIPES.filter(r => r.day <= save.day).length;
+  document.getElementById("recipeCountTag").textContent = unlocked + "/" + RECIPES.length;
+  syncMuteButtons();
+}
+
+function syncMuteButtons(){
+  const icon = AudioEngine.isMuted() ? "🔇" : "🔊";
+  document.getElementById("btnMenuMute").textContent = icon;
+  document.getElementById("btnGameMute").textContent = icon;
+}
+
+function toggleMute(){
+  save.muted = !AudioEngine.isMuted();
+  AudioEngine.setMuted(save.muted);
+  persistSave();
+  syncMuteButtons();
+}
+
+/* ============================================================
+   7. SHIFT INITIALIZATION & GAME LOOP
+   ============================================================ */
+function startShift(mode){
+  AudioEngine.unlock();
+  const isCareer = (mode === "career");
+  const goalOrders = isCareer ? Math.min(16, 6 + save.day * 2) : 9999;
+
+  shift = {
+    mode,
+    running: true,
+    paused: false,
+    day: save.day,
+    cash: isCareer ? save.cash : Math.max(85, save.cash),
+    goalOrders,
+    served: 0,
+    missed: 0,
+    maxMissed: isCareer ? 99 : 3,
+    revenue: 0,
+    tips: 0,
+    ingCost: 0,
+    customsCost: 0,
+    loanTaken: 0,
+    nextOrderNum: 1,
+    spawnTimer: 0.6,
+    orders: [],
+    selectedOrderId: null,
+    burners: Array.from({length: 4}, (_, idx) => ({
+      idx, unlocked: idx < maxBurners(), order: null, progress: 0, steamAcc: 0
+    })),
+    pass: [],
+    pantry: isCareer ? {...save.pantry} : {wheat:1, tomatoes:1, dairy:1}
+  };
+
+  showScreen("gameScreen");
+  spawnOrder();
+  renderAllKitchen();
+
+  if(rafId) cancelAnimationFrame(rafId);
+  lastTs = performance.now();
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function stopShiftLoop(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  if(shift) shift.running = false;
+}
+
+function getAvailableRecipes(){
+  if(shift.mode === "rush"){
+    const waveTier = Math.min(6, 1 + Math.floor(shift.served / 3));
+    return RECIPES.filter(r => r.day <= waveTier);
+  }
+  return RECIPES.filter(r => r.day <= shift.day);
+}
+
+function spawnOrder(){
+  if(!shift || !shift.running) return;
+  const activeCount = shift.orders.length + shift.burners.filter(b=>b.order).length + shift.pass.length;
+  if(shift.mode === "career" && (shift.served + shift.missed + activeCount) >= shift.goalOrders) return;
+  if(shift.orders.length >= maxOrders()) return;
+
+  const pool = getAvailableRecipes();
+  const rec = pool[Math.floor(Math.random() * pool.length)];
+  const basePatience = (28 + rec.ings.length * 10) * patienceMult();
+  const speedFactor = shift.mode === "rush" ? Math.max(0.68, 1 - shift.served * 0.015) : 1;
+  const maxP = Math.round(basePatience * speedFactor);
+
+  const order = {
+    id: shift.nextOrderNum++,
+    recipe: rec,
+    needed: rec.ings.map(k => ({key:k, filled:false, gourmet:false, origin:""})),
+    patience: maxP,
+    maxPatience: maxP,
+    justArrived: true
+  };
+  shift.orders.push(order);
+  if(!shift.selectedOrderId) shift.selectedOrderId = order.id;
+  AudioEngine.ticketClip();
+  renderTickets();
+  setTimeout(()=>{ order.justArrived = false; }, 700);
+}
+
+function gameLoop(ts){
+  if(!shift || !shift.running) return;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if(!shift.paused){
+    // Spawn timer
+    shift.spawnTimer -= dt;
+    if(shift.spawnTimer <= 0){
+      spawnOrder();
+      const baseGap = shift.mode === "rush" ? Math.max(3.6, 8.5 - shift.served * 0.18) : Math.max(4.5, 9.5 - shift.day * 0.45);
+      shift.spawnTimer = baseGap;
+    }
+
+    // Update order patience
+    let ticketsDirty = false;
+    for(let i=shift.orders.length-1; i>=0; i--){
+      const o = shift.orders[i];
+      o.patience -= dt;
+      if(o.patience <= 0){
+        shift.orders.splice(i, 1);
+        shift.missed++;
+        AudioEngine.customsBuzz();
+        showToast("Customer left! Order #" + String(o.id).padStart(3,"0") + " missed.", "err");
+        if(shift.selectedOrderId === o.id){
+          shift.selectedOrderId = shift.orders[0] ? shift.orders[0].id : null;
+        }
+        ticketsDirty = true;
+        checkShiftEnd();
+      }
+    }
+
+    // Update cooking burners
+    let burnersDirty = false;
+    const appRect = document.getElementById("app").getBoundingClientRect();
+    shift.burners.forEach(b => {
+      if(!b.order) return;
+      const cookDur = b.order.recipe.cook / cookSpeedMult();
+      b.progress += dt / cookDur;
+      b.steamAcc += dt;
+      if(b.steamAcc >= 0.18){
+        b.steamAcc = 0;
+        const el = document.querySelector(`.burner[data-idx="${b.idx}"]`);
+        if(el){
+          const r = el.getBoundingClientRect();
+          FX.spawnSteam(r.left - appRect.left + r.width/2, r.top - appRect.top + 22);
+          if(Math.random() < 0.45) FX.spawnSpark(r.left - appRect.left + r.width/2, r.top - appRect.top + 36);
+        }
+      }
+      if(b.progress >= 1){
+        shift.pass.push(b.order);
+        b.order = null;
+        b.progress = 0;
+        burnersDirty = true;
+        AudioEngine.cashChime();
+        renderPass();
+      }
+    });
+
+    if(ticketsDirty) renderTickets();
+    else updateTicketTimersFast();
+
+    if(burnersDirty) renderBurners();
+    else updateBurnerPctFast();
+
+    updateHudFast();
+  }
+
+  FX.step(dt);
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function checkShiftEnd(){
+  if(!shift || !shift.running) return;
+  if(shift.mode === "rush" && shift.missed >= shift.maxMissed){
+    finishShift();
+    return;
+  }
+  if(shift.mode === "career"){
+    const remaining = shift.orders.length + shift.burners.filter(b=>b.order).length + shift.pass.length;
+    if((shift.served + shift.missed) >= shift.goalOrders && remaining === 0){
+      finishShift();
+    }
+  }
+}
+
+/* ============================================================
+   8. RENDERING KITCHEN UI
+   ============================================================ */
+function renderAllKitchen(){
+  updateHudFast();
+  renderTickets();
+  renderBurners();
+  renderPass();
+  renderPantry();
+}
+
+function updateHudFast(){
+  if(!shift) return;
+  const isCareer = shift.mode === "career";
+  document.getElementById("hudModeLbl").textContent = isCareer ? ("DAY " + shift.day) : "RUSH WAVE";
+  document.getElementById("hudProgress").textContent = isCareer ? (shift.served + "/" + shift.goalOrders) : (shift.served + " SERVED");
+  const cashEl = document.getElementById("hudCash");
+  cashEl.textContent = "$" + shift.cash.toFixed(2);
+  cashEl.className = "hud-pill-val mono " + (shift.cash < 8 ? "danger" : "money");
+  document.getElementById("hudRightLbl").textContent = isCareer ? "STARS" : "LIVES";
+  document.getElementById("hudRightVal").textContent = isCareer ? ("★ " + save.stars.toFixed(1)) : ("❤️".repeat(Math.max(0, 3 - shift.missed)) || "0");
+  document.getElementById("btnEmergencyLoan").classList.toggle("show", shift.cash < 6);
+}
+
+function renderTickets(){
+  const row = document.getElementById("ticketsRow");
+  if(!shift.orders.length){
+    row.innerHTML = `<div class="ticket-empty">Waiting for next bistro guest...</div>`;
+    return;
+  }
+  row.innerHTML = shift.orders.map(o => {
+    const pct = Math.max(0, Math.min(100, (o.patience / o.maxPatience) * 100));
+    const urgent = pct < 26;
+    const allFilled = o.needed.every(x => x.filled);
+    const sel = shift.selectedOrderId === o.id;
+    const cls = ["ticket", o.justArrived?"swing-in":"", urgent?"urgent":"", sel?"selected":""].filter(Boolean).join(" ");
+    const chips = o.needed.map((n, idx) => {
+      const ing = INGREDIENTS[n.key];
+      const stock = shift.pantry[n.key] || 0;
+      const chipCls = n.filled ? (n.gourmet ? "ing-chip have gourmet" : "ing-chip have") : "ing-chip";
+      const label = n.filled ? (n.gourmet ? "★" : "✓") : (stock > 0 ? `+${stock}` : "?");
+      return `<button class="${chipCls}" data-order="${o.id}" data-ing-idx="${idx}">${ing.icon} ${ing.name.split("/")[0]} <span class="mono">${label}</span></button>`;
+    }).join("");
+    const barCol = pct < 26 ? "#C83E2B" : (pct < 55 ? "#D96B27" : "#2D6A4F");
+    return `<div class="${cls}" data-ticket-id="${o.id}">
+      <div class="ticket-clip"></div>
+      <div class="ticket-top mono">
+        <span>#${String(o.id).padStart(3,"0")}</span>
+        <span class="ticket-pay">$${o.recipe.pay}</span>
+      </div>
+      <div class="ticket-dish">${o.recipe.icon} ${o.recipe.name}</div>
+      <div class="ticket-ings">${chips}</div>
+      <div class="ticket-timer-bar"><div class="ticket-timer-fill" data-timer-fill="${o.id}" style="width:${pct}%;background:${barCol}"></div></div>
+      ${allFilled ? `<button class="ticket-cook-btn" data-cook-order="${o.id}">🔥 Cook Now</button>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function updateTicketTimersFast(){
+  if(!shift) return;
+  shift.orders.forEach(o => {
+    const fill = document.querySelector(`[data-timer-fill="${o.id}"]`);
+    if(!fill) return;
+    const pct = Math.max(0, Math.min(100, (o.patience / o.maxPatience) * 100));
+    fill.style.width = pct + "%";
+    fill.style.background = pct < 26 ? "#C83E2B" : (pct < 55 ? "#D96B27" : "#2D6A4F");
+    const card = fill.closest(".ticket");
+    if(card) card.classList.toggle("urgent", pct < 26);
+  });
+}
+
+function renderBurners(){
+  const grid = document.getElementById("burnersGrid");
+  grid.innerHTML = shift.burners.map(b => {
+    if(!b.unlocked){
+      return `<div class="burner locked" data-idx="${b.idx}">
+        <div class="burner-ring"></div>
+        <div class="burner-idle-lbl">🔒 Upgrade</div>
+      </div>`;
+    }
+    if(!b.order){
+      return `<div class="burner" data-idx="${b.idx}">
+        <div class="burner-ring"></div>
+        <div class="burner-idle-lbl">Open Burner</div>
+      </div>`;
+    }
+    const pct = Math.min(99, Math.floor(b.progress * 100));
+    return `<button class="burner cooking" data-idx="${b.idx}" data-stir="${b.idx}">
+      <div class="burner-ring"></div>
+      <div class="pan-3d">
+        <div class="pan-icon">${b.order.recipe.icon}</div>
+        <div class="pan-pct mono" data-burner-pct="${b.idx}">${pct}%</div>
+      </div>
+      <div class="pan-stir-hint">Tap to Stir</div>
+    </button>`;
+  }).join("");
+}
+
+function updateBurnerPctFast(){
+  if(!shift) return;
+  shift.burners.forEach(b => {
+    if(!b.order) return;
+    const el = document.querySelector(`[data-burner-pct="${b.idx}"]`);
+    if(el) el.textContent = Math.min(99, Math.floor(b.progress * 100)) + "%";
+  });
+}
+
+function renderPass(){
+  const wrap = document.getElementById("passPlates");
+  const badge = document.getElementById("bellBadge");
+  badge.textContent = shift.pass.length;
+  badge.classList.toggle("show", shift.pass.length > 0);
+  if(!shift.pass.length){
+    wrap.innerHTML = `<span class="pass-empty">Finished dishes slide here — ring bell to serve!</span>`;
+    return;
+  }
+  wrap.innerHTML = shift.pass.map(o => {
+    const gourmetBonus = o.needed.filter(n=>n.gourmet).length * 5;
+    return `<div class="plate-3d">
+      <span style="font-size:20px">${o.recipe.icon}</span>
+      <div>
+        <div class="plate-3d-name">${o.recipe.name}</div>
+        <div class="plate-3d-pay mono">$${o.recipe.pay}${gourmetBonus?` +$${gourmetBonus}★`:""}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderPantry(){
+  const strip = document.getElementById("pantryStrip");
+  const entries = Object.entries(shift.pantry).filter(([,v]) => v > 0);
+  if(!entries.length){
+    strip.innerHTML = `<span class="pantry-empty">Pantry empty — tap any dish ingredient or Market</span>`;
+    return;
+  }
+  strip.innerHTML = entries.map(([k,v]) => {
+    const ing = INGREDIENTS[k];
+    return `<div class="pantry-chip">${ing.icon} <span class="pantry-cnt mono">×${v}</span></div>`;
+  }).join("");
+}
+
+/* ============================================================
+   9. COOKING, STIRRING & SERVING ACTIONS
+   ============================================================ */
+function tryStartCooking(orderId){
+  const idx = shift.orders.findIndex(o => o.id === orderId);
+  if(idx === -1) return;
+  const order = shift.orders[idx];
+  if(!order.needed.every(n => n.filled)) return;
+  const openBurner = shift.burners.find(b => b.unlocked && !b.order);
+  if(!openBurner){
+    showToast("All stove burners busy! Tap a pan to stir faster.", "err");
+    return;
+  }
+  shift.orders.splice(idx, 1);
+  if(shift.selectedOrderId === orderId){
+    shift.selectedOrderId = shift.orders[0] ? shift.orders[0].id : null;
+  }
+  openBurner.order = order;
+  openBurner.progress = 0;
+  AudioEngine.panSizzle();
+  renderTickets();
+  renderBurners();
+}
+
+function stirBurner(bIdx){
+  const b = shift.burners[bIdx];
+  if(!b || !b.order) return;
+  b.progress = Math.min(1, b.progress + 0.16);
+  AudioEngine.stirTap();
+  const appRect = document.getElementById("app").getBoundingClientRect();
+  const el = document.querySelector(`.burner[data-idx="${bIdx}"]`);
+  if(el){
+    const r = el.getBoundingClientRect();
+    for(let i=0;i<5;i++) FX.spawnSpark(r.left - appRect.left + r.width/2, r.top - appRect.top + 32);
+  }
+  updateBurnerPctFast();
+}
+
+function ringBrassBell(){
+  if(!shift || !shift.pass.length){
+    showToast("No plated dishes on the Service Pass yet!", "");
+    return;
+  }
+  const bell = document.getElementById("btnBrassBell");
+  bell.classList.remove("ringing");
+  void bell.offsetWidth;
+  bell.classList.add("ringing");
+  AudioEngine.brassBell();
+
+  const order = shift.pass.shift();
+  const gourmetCount = order.needed.filter(n => n.gourmet).length;
+  const speedRatio = Math.max(0, order.patience / order.maxPatience);
+  const speedTip = Math.round(order.recipe.pay * 0.28 * speedRatio * tipMult());
+  const gourmetTip = Math.round(gourmetCount * 5 * tipMult());
+  const totalTips = speedTip + gourmetTip;
+  const earned = order.recipe.pay + totalTips;
+
+  shift.cash += earned;
+  shift.revenue += order.recipe.pay;
+  shift.tips += totalTips;
+  shift.served++;
+
+  const appRect = document.getElementById("app").getBoundingClientRect();
+  const br = bell.getBoundingClientRect();
+  FX.spawnCoins(br.left - appRect.left + 30, br.top - appRect.top + 10, 14);
+  setTimeout(()=>AudioEngine.cashChime(), 140);
+
+  showToast(`Served ${order.recipe.name}! +$${order.recipe.pay}${totalTips?` (+$${totalTips} tip)`:""}`, "ok");
+  renderPass();
+  updateHudFast();
+  checkShiftEnd();
+}
+
+/* ============================================================
+   10. GLOBAL SOURCING MARKET (REAL PDF DATA + TRADE ECONOMICS)
+   ============================================================ */
+function openMarket(ingKey, targetOrderId){
+  marketState.open = true;
+  marketState.ing = ingKey || marketState.ing || "wheat";
+  marketState.targetOrderId = targetOrderId || shift.selectedOrderId || (shift.orders[0] ? shift.orders[0].id : null);
+  marketState.search = "";
+  document.getElementById("marketSearch").value = "";
+  document.getElementById("marketBackdrop").classList.add("open");
+  renderMarket();
+}
+
+function closeMarket(){
+  marketState.open = false;
+  document.getElementById("marketBackdrop").classList.remove("open");
+}
+
+function renderMarket(){
+  const ing = INGREDIENTS[marketState.ing];
+  const baseUnit = getIngredientPrice(marketState.ing, true, marketState.qty);
+  const specUnit = getIngredientPrice(marketState.ing, false, marketState.qty);
+  document.getElementById("marketTitle").textContent = `Source ${ing.icon} ${ing.name}`;
+  document.getElementById("marketSub").textContent = `Major Origin: $${baseUnit} • Specialty: $${specUnit} (+$5 Gourmet Tip) • Fee: -$${customsFee()}`;
+
+  // Ingredient picker pills
+  document.getElementById("ingPickerBar").innerHTML = ING_KEYS.map(k => {
+    const it = INGREDIENTS[k];
+    const act = k === marketState.ing ? " active" : "";
+    const st = shift && shift.pantry[k] ? ` (${shift.pantry[k]})` : "";
+    return `<button class="ing-tab${act}" data-pick-ing="${k}">${it.icon} ${it.name.split("/")[0]}${st}</button>`;
+  }).join("");
+
+  // Qty toggle
+  document.getElementById("btnQty1").classList.toggle("active", marketState.qty === 1);
+  document.getElementById("btnQty3").classList.toggle("active", marketState.qty === 3);
+  document.getElementById("btnQty3").textContent = `3x Crate (-${Math.round(crateDiscount()*100)}%)`;
+
+  // Region pills
+  const regs = ["All","Asia","Europe","Americas","Africa","Oceania"];
+  document.getElementById("regionPills").innerHTML = regs.map(r =>
+    `<button class="reg-pill${marketState.region===r?" active":""}" data-pick-reg="${r}">${r}</button>`
+  ).join("");
+
+  // Filter countries (do NOT spoil whether they produce the crop!)
+  const q = marketState.search.trim().toLowerCase();
+  const list = COUNTRIES.filter(c => {
+    if(marketState.region !== "All" && c.r !== marketState.region) return false;
+    if(q && !c.n.toLowerCase().includes(q) && !c.r.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById("countryGrid");
+  if(!list.length){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-weight:700">No matching countries found.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(c => `
+    <button class="country-card" data-buy-country="${c.c}">
+      <span class="c-flag">${isoToFlag(c.c)}</span>
+      <div class="c-info">
+        <div class="c-name">${c.n}</div>
+        <div class="c-meta">${c.r}</div>
+      </div>
+    </button>
+  `).join("");
+}
+
+function handleCountryPurchase(iso2){
+  const country = COUNTRIES.find(c => c.c === iso2);
+  if(!country || !shift) return;
+  const ingKey = marketState.ing;
+  const ing = INGREDIENTS[ingKey];
+  const produces = country.i.includes(ingKey);
+
+  if(!produces){
+    // CUSTOMS REJECTED!
+    const fee = customsFee();
+    shift.cash = Math.max(0, shift.cash - fee);
+    shift.customsCost += fee;
+    AudioEngine.customsBuzz();
+
+    const drawer = document.getElementById("marketDrawer");
+    drawer.classList.remove("shake");
+    void drawer.offsetWidth;
+    drawer.classList.add("shake");
+
+    // Deduct patience on active order
+    const target = shift.orders.find(o => o.id === marketState.targetOrderId) || shift.orders[0];
+    if(target) target.patience = Math.max(1, target.patience - 6);
+
+    showToast(`Customs Rejected! ${country.n} doesn't export ${ing.name} (-$${fee}). Known for: ${country.s.split(",").slice(0,3).join(",")}.`, "err");
+    updateHudFast();
+    return;
+  }
+
+  // VALID PRODUCER!
+  const isMajor = country.m.includes(ingKey);
+  const price = getIngredientPrice(ingKey, isMajor, marketState.qty);
+  if(shift.cash < price){
+    AudioEngine.customsBuzz();
+    showToast(`Need $${price} (you have $${shift.cash.toFixed(2)}). Take an Emergency Loan or buy 1x!`, "err");
+    return;
+  }
+
+  shift.cash -= price;
+  shift.ingCost += price;
+  AudioEngine.cratePop();
+
+  const isGourmet = !isMajor;
+  let remaining = marketState.qty;
+
+  // Apply 1 portion immediately to target order if it needs this ingredient
+  const target = shift.orders.find(o => o.id === marketState.targetOrderId) || shift.orders.find(o => o.needed.some(n => n.key === ingKey && !n.filled));
+  if(target){
+    const slot = target.needed.find(n => n.key === ingKey && !n.filled);
+    if(slot){
+      slot.filled = true;
+      slot.gourmet = isGourmet;
+      slot.origin = country.n;
+      remaining--;
+      // Launch 3D flying ingredient arc!
+      const appRect = document.getElementById("app").getBoundingClientRect();
+      const ticketEl = document.querySelector(`[data-ticket-id="${target.id}"]`);
+      const tx = ticketEl ? (ticketEl.getBoundingClientRect().left - appRect.left + 75) : appRect.width/2;
+      const ty = ticketEl ? (ticketEl.getBoundingClientRect().top - appRect.top + 60) : 120;
+      FX.spawnFlyingIngredient(ing.icon, appRect.width/2, appRect.height - 90, tx, ty);
+
+      if(target.needed.every(n => n.filled)){
+        // Auto-drop onto open burner if available!
+        const openB = shift.burners.find(b => b.unlocked && !b.order);
+        if(openB){
+          setTimeout(()=>tryStartCooking(target.id), 340);
+        }
+      }
+    }
+  }
+
+  // Stock any remaining portions into pantry (respecting cap)
+  if(remaining > 0){
+    const totalPantry = Object.values(shift.pantry).reduce((a,b)=>a+b, 0);
+    const space = Math.max(0, pantryCap() - totalPantry);
+    const added = Math.min(remaining, space);
+    if(added > 0){
+      shift.pantry[ingKey] = (shift.pantry[ingKey] || 0) + added;
+    }
+  }
+
+  const originTag = isGourmet ? "Gourmet Specialty (+$5 tip!)" : "Major Export Origin";
+  showToast(`${isoToFlag(country.c)} ${country.n} ${ing.name} (-$${price}) • ${originTag}`, "ok");
+
+  closeMarket();
+  renderAllKitchen();
+}
+
+/* ============================================================
+   11. END-OF-DAY RECEIPT & MODALS
+   ============================================================ */
+function finishShift(){
+  stopShiftLoop();
+  closeMarket();
+
+  const isCareer = shift.mode === "career";
+  const net = shift.revenue + shift.tips - shift.ingCost - shift.customsCost - shift.loanTaken;
+
+  if(isCareer){
+    save.cash = Math.max(25, Math.round((shift.cash - shift.loanTaken) * 100) / 100);
+    const ratio = shift.goalOrders > 0 ? (shift.served / shift.goalOrders) : 0;
+    const starDelta = ratio >= 0.9 ? 0.3 : (ratio >= 0.7 ? 0.1 : -0.2);
+    save.stars = Math.max(1.0, Math.min(5.0, Math.round((save.stars + starDelta) * 10) / 10));
+    save.pantry = {...shift.pantry};
+    if(shift.served >= Math.ceil(shift.goalOrders * 0.5)) save.day++;
+    persistSave();
+  } else {
+    if(shift.served > save.rushBest){
+      save.rushBest = shift.served;
+    }
+    save.cash = Math.round((save.cash + Math.max(0, Math.round(net * 0.4))) * 100) / 100;
+    persistSave();
+  }
+
+  const title = isCareer ? `DAY ${shift.day} PROFIT & LOSS RECEIPT` : `DINNER RUSH SUMMARY`;
+  openModal(title, `
+    <div class="receipt-paper">
+      <div class="receipt-head">
+        <div class="receipt-studio">USMAN STUDIOS BISTRO</div>
+        <div class="receipt-title">ORIGIN KITCHEN</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);margin-top:2px">
+          ${isCareer ? `CAREER SHIFT • DAY ${shift.day}` : `ENDLESS RUSH • BEST ${save.rushBest}`}
+        </div>
+      </div>
+      <div class="receipt-row"><span>Dishes Served</span><span class="mono">${shift.served}</span></div>
+      <div class="receipt-row"><span>Missed Orders</span><span class="mono">${shift.missed}</span></div>
+      <div class="receipt-row pos"><span>Dish Revenue</span><span class="mono">+$${shift.revenue.toFixed(2)}</span></div>
+      <div class="receipt-row pos"><span>Gourmet &amp; Speed Tips</span><span class="mono">+$${shift.tips.toFixed(2)}</span></div>
+      <div class="receipt-row neg"><span>Global Ingredient Costs</span><span class="mono">-$${shift.ingCost.toFixed(2)}</span></div>
+      <div class="receipt-row neg"><span>Customs Inspection Fees</span><span class="mono">-$${shift.customsCost.toFixed(2)}</span></div>
+      ${shift.loanTaken ? `<div class="receipt-row neg"><span>Emergency Loan Repaid</span><span class="mono">-$${shift.loanTaken.toFixed(2)}</span></div>` : ""}
+      <div class="receipt-total">
+        <span>NET SHIFT PROFIT</span>
+        <span class="mono" style="color:${net>=0?"var(--basil)":"var(--tomato)"}">${net>=0?"+":""}$${net.toFixed(2)}</span>
+      </div>
+      <div class="receipt-row" style="margin-top:6px">
+        <span>Bistro Reputation</span>
+        <span class="mono" style="color:#B88200">★ ${save.stars.toFixed(1)} / 5.0</span>
+      </div>
+      <div class="receipt-row">
+        <span>Updated Bankroll</span>
+        <span class="mono">$${save.cash.toFixed(2)}</span>
+      </div>
+      <div class="receipt-foot">© 2026 USMAN STUDIOS • THANK YOU CHEF!</div>
+    </div>
+    <div class="modal-actions">
+      <button id="btnReceiptUpgrades" class="btn-sec">🛠️ Upgrades</button>
+      <button id="btnReceiptNext" class="btn-pri">${isCareer ? `Start Day ${save.day}` : "Play Again"}</button>
+    </div>
+  `, false);
+
+  document.getElementById("btnReceiptUpgrades").addEventListener("click", () => {
+    closeModal();
+    showScreen("menuScreen");
+    openUpgradesModal();
+  });
+  document.getElementById("btnReceiptNext").addEventListener("click", () => {
+    closeModal();
+    startShift(shift.mode);
+  });
+}
+
+function openModal(title, html, closable=true){
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("btnCloseModal").style.display = closable ? "flex" : "none";
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+function closeModal(){
+  document.getElementById("modalBackdrop").classList.remove("open");
+  if(shift && shift.running) shift.paused = false;
+}
+
+function openUpgradesModal(){
+  const renderUpg = () => {
+    const body = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:8px 12px;background:var(--oak);border-radius:11px;font-weight:900">
+      <span>Available Bankroll</span>
+      <span class="mono" style="color:var(--basil);font-size:16px">$${save.cash.toFixed(2)}</span>
+    </div>` + UPGRADES.map(u => {
+      const lvl = save.upgrades[u.id] || 0;
+      const maxed = lvl >= u.max;
+      const cost = maxed ? 0 : u.costs[lvl];
+      const dots = Array.from({length:u.max}, (_,i)=>`<span class="lvl-dot${i<lvl?" on":""}"></span>`).join("");
+      return `<div class="list-card">
+        <div class="list-icon">${u.icon}</div>
+        <div class="list-info">
+          <div class="list-title">${u.name}</div>
+          <div class="list-desc">${maxed ? "Maxed Out! Full bistro bonus active." : u.desc[lvl]}</div>
+          <div class="lvl-dots">${dots}</div>
+        </div>
+        <button class="buy-btn mono" data-buy-upg="${u.id}" ${maxed || save.cash < cost ? "disabled" : ""}>
+          ${maxed ? "MAX" : "$" + cost}
+        </button>
+      </div>`;
+    }).join("");
+    openModal("Kitchen Upgrades Shop", body, true);
+    document.querySelectorAll("[data-buy-upg]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-buy-upg");
+        const u = UPGRADES.find(x => x.id === id);
+        const lvl = save.upgrades[id] || 0;
+        if(!u || lvl >= u.max) return;
+        const cost = u.costs[lvl];
+        if(save.cash < cost) return;
+        save.cash = Math.round((save.cash - cost) * 100) / 100;
+        save.upgrades[id] = lvl + 1;
+        persistSave();
+        AudioEngine.cashChime();
+        refreshMenu();
+        renderUpg();
+      });
+    });
+  };
+  renderUpg();
+}
+
+function openRecipesModal(){
+  const html = RECIPES.map(r => {
+    const unlocked = r.day <= save.day;
+    const chips = r.ings.map(k => `<span class="atlas-tag">${INGREDIENTS[k].icon} ${INGREDIENTS[k].name}</span>`).join("");
+    return `<div class="list-card" style="opacity:${unlocked?1:0.62}">
+      <div class="list-icon">${r.icon}</div>
+      <div class="list-info">
+        <div class="list-title">${r.name} <span class="mono" style="color:var(--basil);font-size:12px">$${r.pay}</span></div>
+        <div class="list-desc">${unlocked ? `Unlocked • Sear ${r.cook}s` : `Unlocks on Career Day ${r.day}`}</div>
+        <div class="atlas-tags">${chips}</div>
+      </div>
+    </div>`;
+  }).join("");
+  openModal("Global Recipe Book (18 Dishes)", html, true);
+}
+
+function openAtlasModal(){
+  const html = `
+    <input id="atlasSearch" class="search-input" style="width:100%;margin-bottom:10px" type="search" placeholder="Search 118 countries or crops (e.g. Coffee, Pakistan, Olives)...">
+    <div id="atlasList"></div>
+  `;
+  openModal("Origin Atlas (118 Verified Nations)", html, true);
+  const renderList = (q) => {
+    const term = (q||"").trim().toLowerCase();
+    const filtered = COUNTRIES.filter(c => {
+      if(!term) return true;
+      return c.n.toLowerCase().includes(term) || c.r.toLowerCase().includes(term) || c.s.toLowerCase().includes(term) || c.i.some(k=>k.includes(term) || INGREDIENTS[k].name.toLowerCase().includes(term));
+    });
+    document.getElementById("atlasList").innerHTML = filtered.map(c => `
+      <div class="atlas-card">
+        <div class="atlas-top">
+          <strong>${isoToFlag(c.c)} ${c.n}</strong>
+          <span style="font-size:11px;color:var(--muted);font-weight:700">${c.r}</span>
+        </div>
+        <div class="atlas-crops"><strong>PDF Section 5:</strong> ${c.s}</div>
+        <div class="atlas-tags">
+          ${c.i.map(k => `<span class="atlas-tag${c.m.includes(k)?" major":""}">${INGREDIENTS[k].icon} ${INGREDIENTS[k].name.split("/")[0]}${c.m.includes(k)?" ★":""}</span>`).join("")}
+        </div>
+      </div>
+    `).join("") || `<div style="text-align:center;color:var(--muted);padding:20px;font-weight:700">No matches found.</div>`;
+  };
+  renderList("");
+  document.getElementById("atlasSearch").addEventListener("input", e => renderList(e.target.value));
+}
+
+function openSettingsModal(){
+  const html = `
+    <div class="list-card">
+      <div class="list-icon">🔊</div>
+      <div class="list-info">
+        <div class="list-title">Kitchen Sound Effects</div>
+        <div class="list-desc">100% offline synthesized Web Audio SFX</div>
+      </div>
+      <button id="btnSetMute" class="buy-btn">${AudioEngine.isMuted() ? "MUTED" : "ON"}</button>
+    </div>
+    <div class="atlas-card">
+      <div class="list-title" style="margin-bottom:5px">How to Play Origin Kitchen</div>
+      <div class="atlas-crops">
+        1. Tap any missing ingredient chip on an order ticket.<br>
+        2. Pick a real country that produces that crop (verified from Section 5 of The World Encyclopedia).<br>
+        3. Major export nations are cheaper; specialty producers grant a <strong>+$5 Gourmet Origin Tip</strong>.<br>
+        4. Tap sizzling pans to stir faster, then tap the <strong>Brass Service Bell</strong> to serve plated dishes!
+      </div>
+    </div>
+    <div class="list-card" style="border-color:var(--tomato)">
+      <div class="list-icon">🗑️</div>
+      <div class="list-info">
+        <div class="list-title">Reset Career Save</div>
+        <div class="list-desc">Clears Day, Bankroll, Upgrades &amp; Rush Best</div>
+      </div>
+      <button id="btnResetSave" class="buy-btn" style="background:var(--tomato)">RESET</button>
+    </div>
+    <div style="text-align:center;margin-top:12px;font-size:11px;font-weight:800;color:var(--muted)">
+      © 2026 USMAN STUDIOS • All Rights Reserved
+    </div>
+  `;
+  openModal("Settings & Guide", html, true);
+  document.getElementById("btnSetMute").addEventListener("click", () => {
+    toggleMute();
+    document.getElementById("btnSetMute").textContent = AudioEngine.isMuted() ? "MUTED" : "ON";
+  });
+  let armed = false;
+  document.getElementById("btnResetSave").addEventListener("click", () => {
+    if(!armed){
+      armed = true;
+      document.getElementById("btnResetSave").textContent = "CONFIRM?";
+      return;
+    }
+    save = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    persistSave();
+    refreshMenu();
+    closeModal();
+    showToast("Career save reset to Day 1.", "ok");
+  });
+}
+
+function openPauseModal(){
+  if(!shift) return;
+  shift.paused = true;
+  openModal("Kitchen Paused", `
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <button id="btnResumeShift" class="btn-pri">Resume Cooking</button>
+      <button id="btnEndShiftNow" class="btn-sec">End Shift &amp; Print Receipt</button>
+      <button id="btnQuitMenu" class="btn-sec" style="color:var(--tomato)">Exit to Main Menu</button>
+    </div>
+  `, true);
+  document.getElementById("btnResumeShift").addEventListener("click", closeModal);
+  document.getElementById("btnEndShiftNow").addEventListener("click", () => {
+    closeModal();
+    finishShift();
+  });
+  document.getElementById("btnQuitMenu").addEventListener("click", () => {
+    closeModal();
+    stopShiftLoop();
+    showScreen("menuScreen");
+  });
+}
+
+/* ============================================================
+   12. EVENT LISTENERS (DELEGATED & CLEAN)
+   ============================================================ */
+document.getElementById("btnEnterKitchen").addEventListener("click", () => {
+  AudioEngine.unlock();
+  AudioEngine.brassBell();
+  showScreen("menuScreen");
+});
+document.getElementById("btnMenuMute").addEventListener("click", toggleMute);
+document.getElementById("btnGameMute").addEventListener("click", toggleMute);
+document.getElementById("btnStartCareer").addEventListener("click", () => startShift("career"));
+document.getElementById("btnStartRush").addEventListener("click", () => startShift("rush"));
+document.getElementById("btnOpenUpgrades").addEventListener("click", openUpgradesModal);
+document.getElementById("btnOpenRecipes").addEventListener("click", openRecipesModal);
+document.getElementById("btnOpenAtlas").addEventListener("click", openAtlasModal);
+document.getElementById("btnOpenSettings").addEventListener("click", openSettingsModal);
+document.getElementById("btnPauseGame").addEventListener("click", openPauseModal);
+document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+document.getElementById("btnBrassBell").addEventListener("click", ringBrassBell);
+document.getElementById("btnOpenMarket").addEventListener("click", () => openMarket(marketState.ing, shift ? shift.selectedOrderId : null));
+document.getElementById("btnCloseMarket").addEventListener("click", closeMarket);
+
+document.getElementById("btnEmergencyLoan").addEventListener("click", () => {
+  if(!shift) return;
+  shift.cash += 40;
+  shift.loanTaken += 40;
+  AudioEngine.cashChime();
+  showToast("Emergency Kitchen Loan: +$40 (repaid at End of Day).", "ok");
+  updateHudFast();
+});
+
+// Delegated ticket clicks
+document.getElementById("ticketsRow").addEventListener("click", e => {
+  if(!shift) return;
+  const cookBtn = e.target.closest("[data-cook-order]");
+  if(cookBtn){
+    tryStartCooking(Number(cookBtn.getAttribute("data-cook-order")));
+    return;
+  }
+  const chip = e.target.closest("[data-ing-idx]");
+  if(chip){
+    const oid = Number(chip.getAttribute("data-order"));
+    const iIdx = Number(chip.getAttribute("data-ing-idx"));
+    const order = shift.orders.find(o => o.id === oid);
+    if(!order) return;
+    shift.selectedOrderId = oid;
+    const slot = order.needed[iIdx];
+    if(slot.filled){ renderTickets(); return; }
+    // Use pantry stock immediately if available!
+    if((shift.pantry[slot.key] || 0) > 0){
+      shift.pantry[slot.key]--;
+      slot.filled = true;
+      slot.gourmet = false;
+      AudioEngine.cratePop();
+      const appRect = document.getElementById("app").getBoundingClientRect();
+      const tr = chip.getBoundingClientRect();
+      FX.spawnFlyingIngredient(INGREDIENTS[slot.key].icon, appRect.width*0.3, appRect.height - 40, tr.left - appRect.left + 20, tr.top - appRect.top + 10);
+      renderTickets();
+      renderPantry();
+      if(order.needed.every(n => n.filled)){
+        const openB = shift.burners.find(b => b.unlocked && !b.order);
+        if(openB) setTimeout(()=>tryStartCooking(order.id), 320);
+      }
+    } else {
+      openMarket(slot.key, oid);
+    }
+    return;
+  }
+  const ticket = e.target.closest("[data-ticket-id]");
+  if(ticket){
+    shift.selectedOrderId = Number(ticket.getAttribute("data-ticket-id"));
+    renderTickets();
+  }
+});
+
+// Delegated burner stir clicks
+document.getElementById("burnersGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-stir]");
+  if(b) stirBurner(Number(b.getAttribute("data-stir")));
+});
+
+// Market controls
+document.getElementById("ingPickerBar").addEventListener("click", e => {
+  const btn = e.target.closest("[data-pick-ing]");
+  if(!btn) return;
+  marketState.ing = btn.getAttribute("data-pick-ing");
+  renderMarket();
+});
+document.getElementById("regionPills").addEventListener("click", e => {
+  const btn = e.target.closest("[data-pick-reg]");
+  if(!btn) return;
+  marketState.region = btn.getAttribute("data-pick-reg");
+  renderMarket();
+});
+document.getElementById("btnQty1").addEventListener("click", () => { marketState.qty = 1; renderMarket(); });
+document.getElementById("btnQty3").addEventListener("click", () => { marketState.qty = 3; renderMarket(); });
+document.getElementById("marketSearch").addEventListener("input", e => {
+  marketState.search = e.target.value;
+  renderMarket();
+});
+document.getElementById("countryGrid").addEventListener("click", e => {
+  const card = e.target.closest("[data-buy-country]");
+  if(card) handleCountryPurchase(card.getAttribute("data-buy-country"));
+});
+document.getElementById("marketBackdrop").addEventListener("click", e => {
+  if(e.target.id === "marketBackdrop") closeMarket();
+});
+
+window.onload = function(){
+  FX.resize();
+  refreshMenu();
+};
+})();
+</script>
+</body>
+</html>
